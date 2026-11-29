@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { FaPaw } from "react-icons/fa";
 import { Pet } from "../../types/pet-manager.types";
 import { formatDexNumber } from "../../utils/petdex";
@@ -18,13 +18,13 @@ type PhotoState = "loading" | "ready" | "missing";
 
 /** The left-hand screen: the selected pet's sprite (or photo), name plate, number and level. */
 export const DexScreen = ({ pet, isMemorial, showPhoto, onTogglePhoto, wipeKey, snapKey }: DexScreenProps) => {
-	const [photoState, setPhotoState] = useState<PhotoState>("loading");
+	// Remember which URL loaded or failed rather than resetting on every toggle: a cached photo can fire
+	// onLoad before a reset effect runs, which left the screen stuck on "Loading photo".
+	const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+	const [failedSrc, setFailedSrc] = useState<string | null>(null);
 	const sprite = pet?.iconUrl;
 	const photo = pet?.imageUrl;
-
-	useEffect(() => {
-		setPhotoState(photo ? "loading" : "missing");
-	}, [photo, showPhoto]);
+	const photoState: PhotoState = !photo || failedSrc === photo ? "missing" : loadedSrc === photo ? "ready" : "loading";
 
 	return (
 		<div className="pd-bezel">
@@ -64,8 +64,8 @@ export const DexScreen = ({ pet, isMemorial, showPhoto, onTogglePhoto, wipeKey, 
 									<img
 										src={photo}
 										alt={`Photo of ${pet.name}`}
-										onLoad={() => setPhotoState("ready")}
-										onError={() => setPhotoState("missing")}
+										onLoad={() => setLoadedSrc(photo)}
+										onError={() => setFailedSrc(photo)}
 									/>
 								)}
 								{photoState !== "ready" && (
