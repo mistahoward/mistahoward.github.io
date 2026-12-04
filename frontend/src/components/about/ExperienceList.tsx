@@ -174,7 +174,7 @@ export const ExperienceList = () => {
 						<span className="about-button-icon" aria-hidden="true">
 							<FaDownload />
 						</span>
-						Résumé (PDF)
+						Resume (PDF)
 					</a>
 					<a href="https://www.linkedin.com/in/jalexhoward/" target="_blank" rel="noopener noreferrer" className="about-button">
 						LinkedIn
