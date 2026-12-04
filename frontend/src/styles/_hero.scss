@@ -24,79 +24,54 @@
 	margin-bottom: 2rem;
 }
 
-.hero-portrait-ring {
+// The blob and its ripples sit 9.5% outside the photo on every side, so they
+// scale with the portrait at each breakpoint.
+.hero-portrait-blob,
+.hero-portrait-ripple {
 	position: absolute;
-	top: 50%;
-	left: 50%;
+	inset: -9.5%;
 	pointer-events: none;
-	border-radius: 50%;
+	animation: portrait-morph 9s ease-in-out infinite;
+}
+
+.hero-portrait-blob {
+	background: var(--bs-primary-border-subtle);
+}
+
+.hero-portrait-ripple {
 	border: 2px solid var(--bs-primary);
-	background: none;
-	transform: translate(-50%, -50%);
-	z-index: 0;
-	width: 16.25rem;
-	height: 15.625rem;
-	max-width: 16.25rem;
-	max-height: 15.625rem;
-	margin-top: 0;
-	opacity: 0.4;
+	opacity: 0;
+	animation:
+		portrait-ripple 5.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite,
+		portrait-morph 9s ease-in-out infinite;
 
-	&.ring1 {
-		width: 260px;
-		height: 250px;
-		opacity: 0.5;
-		border-style: solid;
-		border-width: 2.5px;
-		transform: translate(-50%, -50%) scaleX(1.08) scaleY(0.93) rotate(-8deg);
-		animation: ring-flow1 6s ease-in-out infinite alternate;
+	&:nth-child(2) {
+		animation-delay: 1.8s, 0s;
 	}
 
-	&.ring3 {
-		width: 255px;
-		height: 265px;
-		opacity: 0.4;
-		border-style: solid;
-		border-width: 2px;
-		transform: translate(-50%, -50%) scaleX(0.92) scaleY(1.08) rotate(47deg);
-		animation: ring-flow3 8s ease-in-out infinite alternate;
+	&:nth-child(3) {
+		animation-delay: 3.6s, 0s;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero-portrait-blob {
+		animation: none;
+		border-radius: 58% 42% 55% 45% / 48% 60% 40% 52%;
 	}
 
-	&.ring4 {
-		width: 270px;
-		height: 235px;
-		opacity: 0.3;
-		border-style: solid;
-		border-width: 2.5px;
-		transform: translate(-50%, -50%) scaleX(1.15) scaleY(0.85) rotate(-33deg);
-		animation: ring-flow4 10s ease-in-out infinite alternate;
-	}
-
-	&.ring5 {
-		width: 250px;
-		height: 275px;
-		opacity: 0.25;
-		border-style: solid;
-		border-width: 2px;
-		transform: translate(-50%, -50%) scaleX(0.88) scaleY(1.15) rotate(92deg);
-		animation: ring-flow5 12s ease-in-out infinite alternate;
-	}
-
-	&.ring6 {
-		width: 275px;
-		height: 245px;
-		opacity: 0.18;
-		border-style: solid;
-		border-width: 2.5px;
-		transform: translate(-50%, -50%) scaleX(1.12) scaleY(0.90) rotate(-70deg);
-		animation: ring-flow6 16s ease-in-out infinite alternate;
+	.hero-portrait-ripple {
+		display: none;
 	}
 }
 
 .hero-portrait img {
+	position: relative;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	border-radius: 50%;
+	box-shadow: 0 0.625rem 1.875rem rgb(154 52 18 / 25%);
 }
 
 @media (width <= 575px) {
@@ -113,14 +88,6 @@
 		margin-bottom: 1rem;
 	}
 
-	.hero-portrait-ring {
-		max-width: 10.625rem;
-		max-height: 10.625rem;
-		width: 10.625rem;
-		height: 10.625rem;
-		margin-top: 0.5rem;
-		opacity: 0.25;
-	}
 }
 
 @media (width >= 576px) {
@@ -136,12 +103,4 @@
 		margin-bottom: 2rem;
 	}
 
-	.hero-portrait-ring {
-		width: 16.25rem;
-		height: 15.625rem;
-		max-width: 16.25rem;
-		max-height: 15.625rem;
-		margin-top: 0;
-		opacity: 0.4;
-	}
 } 
