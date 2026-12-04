@@ -95,6 +95,32 @@
 	}
 }
 
+// Below desktop the compact group (Skills) is one row that scrolls sideways, so the chips
+// don't stack up and push the list itself off the screen. The fade on the right hints at more.
+@media (width < 992px) {
+	.filter-group--compact {
+		.filter-options {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scrollbar-width: none;
+			// Room for the focus outline, and so the last chip clears the fade at the end.
+			padding: 3px 1.5rem 3px 3px;
+			margin: -3px;
+			mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+
+			&::-webkit-scrollbar {
+				display: none;
+			}
+		}
+
+		.filter-option {
+			flex: none;
+			white-space: nowrap;
+		}
+	}
+}
+
 @media (width >= 992px) {
 	.filter-group--sidebar {
 		.filter-legend {
