@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "preact/hooks";
+import { useEffect, useState, useMemo, useRef } from "preact/hooks";
 import { FaQuoteLeft } from "react-icons/fa";
 import { fetchItems } from "../../utils/crud";
 import { Testimonial } from "../../types/testimonials-list.types";
@@ -29,6 +29,8 @@ const timestamp = (value: string) => new Date(value.replace(/^(\d{4}-\d{2}-\d{2}
 export const Testimonials = () => {
 	const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
 	const [expanded, setExpanded] = useState(false);
+	const sectionRef = useRef<HTMLElement>(null);
+	const justCollapsed = useRef(false);
 
 	useEffect(() => {
 		fetchItems<Testimonial>({ endpoint: "/api/testimonials", onSuccess: setTestimonials });
@@ -36,17 +38,39 @@ export const Testimonials = () => {
 
 	const newestFirst = useMemo(() => [...testimonials].sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt)), [testimonials]);
 
+	// After "Show fewer", bring the band's heading back into view if it scrolled off the top,
+	// instead of leaving the reader wherever the shorter page happens to land.
+	useEffect(() => {
+		if (expanded || !justCollapsed.current) return;
+		justCollapsed.current = false;
+		const section = sectionRef.current;
+		// scroll-margin-top clears the fixed navbar, so a heading tucked under it counts as off-screen too.
+		if (!section || section.getBoundingClientRect().top >= parseFloat(getComputedStyle(section).scrollMarginTop)) return;
+		const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		section.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+	}, [expanded]);
+
+	const toggle = () => {
+		if (expanded) justCollapsed.current = true;
+		setExpanded(!expanded);
+	};
+
 	if (!newestFirst.length) return null;
 
 	const shown = expanded ? newestFirst : newestFirst.slice(0, PREVIEW);
 
 	return (
-		<section className="testimonials" aria-labelledby="testimonials-heading">
+		<section ref={sectionRef} className="testimonials" aria-labelledby="testimonials-heading">
 			<h3 id="testimonials-heading" className="testimonials-heading">
 				What coworkers say
 			</h3>
 			<p className="testimonials-intro">From {newestFirst.length} people I’ve worked with.</p>
-			<ul id="testimonial-list" className="testimonial-grid">
+			<ul
+				id="testimonial-list"
+				className={`testimonial-grid${expanded ? " is-expanded" : ""}`}
+				tabIndex={expanded ? 0 : undefined}
+				aria-label={expanded ? "All testimonials" : undefined}
+			>
 				{shown.map(t => {
 					const role = [t.clientTitle, t.clientCompany].filter(Boolean).join(", ");
 					const meta = [relationshipLabel(t.relationship), formatMonthYear(t.createdAt)].filter(Boolean).join(" · ");
@@ -80,7 +104,7 @@ export const Testimonials = () => {
 					total={newestFirst.length}
 					noun="testimonials"
 					controls="testimonial-list"
-					onToggle={() => setExpanded(!expanded)}
+					onToggle={toggle}
 				/>
 			)}
 		</section>
