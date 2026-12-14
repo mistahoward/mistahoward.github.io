@@ -4,15 +4,13 @@ import { ThemeToggle } from "./ThemeToggle";
 import type { NavItem } from "../../../types/navbar.types";
 import { updatePageTitle } from "../../../utils/title";
 
-const leftNavItems: NavItem[] = [
+const navItems: NavItem[] = [
 	{ id: "about", label: "About" },
 	{ id: "projects", label: "Projects" },
+	{ id: "pet-dex", label: "Pet Dex" },
+	{ id: "blogs", label: "Blog" },
 ];
-const centerNavItem: NavItem = { id: "name", label: "J.H" };
-const rightNavItems: NavItem[] = [
-	{ id: "pet-dex", label: "Pet-Dex" },
-	{ id: "blogs", label: "Blogs" },
-];
+const brandItem: NavItem = { id: "name", label: "J.H" };
 
 export const Navbar = () => {
 	const [activeSection, setActiveSection] = useState<string>("");
@@ -42,7 +40,7 @@ export const Navbar = () => {
 		const isBlogPostRoute = currentPath.startsWith("/blog/");
 
 		if (isHomePageRoute) {
-			const sectionIds = [...leftNavItems.map(item => item.id), ...rightNavItems.map(item => item.id)];
+			const sectionIds = navItems.map(item => item.id);
 			const handleScroll = () => {
 				const navbar = document.querySelector<HTMLElement>(".custom-navbar");
 				const navbarHeight = navbar ? navbar.offsetHeight : 0;
@@ -97,10 +95,40 @@ export const Navbar = () => {
 		setMobileMenuOpen(false);
 	};
 
+	const renderNavLinks = (className: string) =>
+		navItems.map(item => (
+			<button
+				key={item.id}
+				className={`${className}${activeSection === item.id ? " active" : ""}`}
+				aria-current={activeSection === item.id ? "page" : undefined}
+				onClick={() => handleNavClick(item)}
+			>
+				{item.label}
+			</button>
+		));
+
 	return (
-		<nav className="custom-navbar">
+		<nav className="custom-navbar" aria-label="Main">
 			<div className="custom-navbar-inner">
-				<div className="navbar-mobile-left d-sm-none">
+				<button className="navbar-brand-mark" onClick={() => handleNavClick(brandItem)}>
+					{brandItem.label}
+				</button>
+
+				<div className="navbar-links d-none d-sm-flex">
+					{renderNavLinks("navbar-link")}
+				</div>
+
+				<div className="navbar-spacer d-none d-sm-flex" aria-hidden="true" />
+
+				<div className="navbar-actions d-none d-sm-flex">
+					<ThemeToggle />
+					<a className="navbar-resume" href="/resume.pdf" download="Jay-Howard-Resume.pdf">
+						Resume
+					</a>
+				</div>
+
+				<div className="navbar-mobile-controls d-sm-none">
+					<ThemeToggle />
 					<button
 						className="navbar-hamburger"
 						aria-label="Open menu"
@@ -109,43 +137,6 @@ export const Navbar = () => {
 					>
 						<span className="navbar-toggler-icon" />
 					</button>
-					<button className="nav-link fw-bold text-primary navbar-mobile-brand" onClick={() => handleNavClick(centerNavItem)}>
-						{centerNavItem.label}
-					</button>
-				</div>
-				<div className="navbar-theme-toggle d-sm-none">
-					<ThemeToggle />
-				</div>
-
-				<div className="navbar-section left d-none d-sm-flex">
-					{leftNavItems.map(item => (
-						<button
-							key={item.id}
-							className={`nav-link${activeSection === item.id ? " active" : ""}`}
-							onClick={() => handleNavClick(item)}
-						>
-							{item.label}
-						</button>
-					))}
-				</div>
-				<div className="navbar-section center d-none d-sm-flex">
-					<button className="nav-link fw-bold text-primary" onClick={() => handleNavClick(centerNavItem)}>
-						{centerNavItem.label}
-					</button>
-				</div>
-				<div className="navbar-section right d-none d-sm-flex">
-					{rightNavItems.map(item => (
-						<button
-							key={item.id}
-							className={`nav-link${activeSection === item.id ? " active" : ""}`}
-							onClick={() => handleNavClick(item)}
-						>
-							{item.label}
-						</button>
-					))}
-				</div>
-				<div className="navbar-theme-toggle d-none d-sm-flex">
-					<ThemeToggle />
 				</div>
 
 				{mobileMenuOpen && (
@@ -155,15 +146,7 @@ export const Navbar = () => {
 								&times;
 							</button>
 							<div className="navbar-mobile-links">
-								{[...leftNavItems, centerNavItem, ...rightNavItems].map(item => (
-									<button
-										key={item.id}
-										className={`nav-link${activeSection === item.id ? " active" : ""}`}
-										onClick={() => handleNavClick(item)}
-									>
-										{item.label}
-									</button>
-								))}
+								{renderNavLinks("navbar-link")}
 							</div>
 						</div>
 					</div>
@@ -171,4 +154,4 @@ export const Navbar = () => {
 			</div>
 		</nav>
 	);
-};
+};

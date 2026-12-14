@@ -31,6 +31,7 @@ export const ThemeToggle = () => {
 	return (
 		<button
 			onClick={handleToggle}
+			data-testid="theme-toggle"
 			className="btn btn-link nav-link theme-toggle"
 			title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
 			aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
