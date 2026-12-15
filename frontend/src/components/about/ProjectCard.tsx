@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { FaChevronDown, FaExternalLinkAlt } from "react-icons/fa";
 import { Project } from "../../types/data-manager.types";
 import { splitTechnologies } from "../../utils/technologies";
+import { useReturnOnCollapse } from "../../utils/useReturnOnCollapse";
 import { TechChips } from "../shared/TechChips";
 import { ProjectBadges } from "./ProjectBadges";
 
@@ -56,7 +57,9 @@ interface ProjectCardProps {
 // Closed: the first paragraph (clamped), a few tech chips and Read more. Open: every paragraph,
 // the image if there is one, and every chip.
 export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow = false }: ProjectCardProps) => {
+	const cardRef = useRef<HTMLElement>(null);
 	const summaryRef = useRef<HTMLParagraphElement>(null);
+	useReturnOnCollapse(cardRef, expanded);
 	const clamped = useIsClamped(summaryRef, !expanded);
 
 	const paragraphs = splitParagraphs(project.description);
@@ -72,7 +75,7 @@ export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow
 	const techHeadingId = `project-${project.id}-tech`;
 
 	return (
-		<article className={`project-card${className}`} aria-labelledby={titleId}>
+		<article ref={cardRef} className={`project-card${expanded ? " is-expanded" : ""}${className}`} aria-labelledby={titleId}>
 			<div className="project-card-header">
 				<div className={inRow ? "visually-hidden" : undefined}>
 					<p className="project-type">{typeLabel(project.projectType)}</p>

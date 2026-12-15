@@ -1,7 +1,8 @@
 // Home hero: a left-aligned two-column layout. The copy column holds the chip, headline,
 // lede, buttons and the proof line; the visual column holds the portrait and the floating
-// quote card. On phones the portrait sits beside the headline (CSS grid, not duplicate markup)
-// and the quote card hides.
+// quote card. The portrait is always beside the headline, never under the copy: the columns
+// don't wrap, the portrait shrinks below 992px, and below 768px it shares a row with the headline
+// alone (CSS grid, not duplicate markup) and the quote card hides.
 
 .home {
 	overflow-x: clip;
@@ -9,7 +10,6 @@
 
 .home-inner {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
 	gap: 4rem;
 	max-width: 75rem;
@@ -21,7 +21,7 @@
 
 .home-copy {
 	display: flex;
-	flex: 999 1 35rem;
+	flex: 1 1 0;
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 1.5rem;
@@ -111,7 +111,8 @@
 .home-visual {
 	position: relative;
 	display: flex;
-	flex: 1 1 22rem;
+	flex: none;
+	width: 22rem;
 	justify-content: center;
 	min-width: 0;
 	padding-bottom: 3rem;
@@ -370,11 +371,42 @@
 	box-shadow: 0 0.625rem 1.875rem rgb(154 52 18 / 25%);
 }
 
-// Phones
+// Tablets: the same two columns with a smaller portrait, and the quote card under it
+// instead of floating, since there's no spare room beside the copy.
 
-@media (width <= 575px) {
-	// The headline and the portrait share a row, and everything else spans both columns.
-	// .home-copy steps aside (display: contents) so its children join the grid.
+@media (768px <= width < 992px) {
+	.home-inner {
+		align-items: flex-start;
+		gap: 2.5rem;
+	}
+
+	.home-visual {
+		flex-direction: column;
+		align-items: center;
+		width: 17rem;
+		padding-bottom: 0;
+	}
+
+	.hero {
+		padding: 1.5rem 0;
+	}
+
+	.hero-portrait {
+		width: 14rem;
+		height: 14rem;
+	}
+
+	.home-quote {
+		position: relative;
+		left: auto;
+		width: 100%;
+	}
+}
+
+// Phones and small tablets: the headline and the portrait share a row, and everything else
+// spans both columns. .home-copy steps aside (display: contents) so its children join the grid.
+
+@media (width < 768px) {
 	.home-inner {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -399,13 +431,18 @@
 	}
 
 	.home-title {
-		font-size: clamp(2.25rem, 12vw, 3.5rem);
+		font-size: clamp(2.25rem, 12vw, 4rem);
 	}
 
 	.home-visual {
 		grid-row: 2;
 		grid-column: 2;
+		width: auto;
 		padding-bottom: 0;
+	}
+
+	.home-quote {
+		display: none;
 	}
 
 	// Just enough room for the blob around the small portrait.
@@ -414,10 +451,18 @@
 	}
 
 	.hero-portrait {
-		width: clamp(7rem, 34vw, 10rem);
-		height: clamp(7rem, 34vw, 10rem);
+		width: clamp(7rem, 34vw, 14rem);
+		height: clamp(7rem, 34vw, 14rem);
 	}
+}
 
+@media (576px <= width < 768px) {
+	.home-inner {
+		column-gap: 1.5rem;
+	}
+}
+
+@media (width < 576px) {
 	// Buttons stack and each fills the full width.
 	.home-actions {
 		flex-direction: column;
@@ -426,17 +471,12 @@
 	.home-button {
 		width: 100%;
 	}
+}
 
-	// The icon group loses its divider and wraps to its own row.
+// The icon group wraps to its own row where the copy is narrow, so it loses its divider.
+@media (width < 576px) or (768px <= width < 1100px) {
 	.hero-proof-links {
 		padding-left: 0;
 		border-left: none;
-	}
-}
-
-// The quote card would collide with the copy below 768px, so it hides there.
-@media (width <= 767px) {
-	.home-quote {
-		display: none;
 	}
 }

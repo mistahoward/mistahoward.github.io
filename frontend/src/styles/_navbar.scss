@@ -86,6 +86,7 @@
 .navbar-link {
 	display: inline-flex;
 	align-items: center;
+	white-space: nowrap;
 	font-size: 1rem;
 	font-weight: 500;
 	color: var(--bs-secondary-color);

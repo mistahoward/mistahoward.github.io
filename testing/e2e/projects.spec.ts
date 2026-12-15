@@ -102,12 +102,12 @@ const PROJECTS = [
 const TINY_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 
 // The projects list plus everything the badge lookups and images would fetch outside.
-const mockProjects = async (page: Page) => {
+const mockProjects = async (page: Page, projects: object[] = PROJECTS) => {
 	await page.route("**/api/projects", route =>
 		route.fulfill({
 			status: 200,
 			contentType: "application/json",
-			body: JSON.stringify(PROJECTS),
+			body: JSON.stringify(projects),
 		})
 	);
 	// ProjectBadges calls these for the stars and NuGet badges; answer them locally.
@@ -216,6 +216,57 @@ test.describe("Projects", () => {
 		await expect(rowButton).toHaveAttribute("aria-expanded", "true");
 		await expect(projects.getByText("The plan view groups courses by week", { exact: false })).toBeVisible();
 		await expect(projects.getByText("Reminder emails go out each Sunday night", { exact: false })).toBeVisible();
+	});
+
+	test("with no images at all, the newest project still gets the featured card", async ({ page }) => {
+		await mockProjects(
+			page,
+			PROJECTS.map(project => ({ ...project, imageUrl: "" }))
+		);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const featured = page.locator("#projects .project-featured");
+		await expect(featured.getByRole("heading", { level: 3, name: "Alpha Board" })).toBeVisible();
+		await expect(featured.locator(".project-featured-panel-icon")).toHaveCount(2);
+		await expect(featured.locator("img")).toHaveCount(0);
+	});
+
+	test("an opened card takes its own row, stays put, and doesn't stretch the others", async ({ page }) => {
+		const longText = "This sentence makes the description long enough to fill a tall card. ".repeat(40);
+		await mockProjects(
+			page,
+			PROJECTS.map(project => (project.name === "Beacon API" ? { ...project, description: longText } : project))
+		);
+		await page.emulateMedia({ reducedMotion: "reduce" });
+
+		for (const width of [375, 700, 1280]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto("/");
+
+			const grid = page.locator("#projects .projects-grid");
+			const card = grid.locator(".project-card", { hasText: "Beacon API" });
+			const neighbor = grid.locator(".project-card", { hasText: "Alpha Board" });
+			await card.evaluate(element => window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - 120, behavior: "instant" }));
+			const before = (await card.boundingBox())!;
+			const neighborHeight = (await neighbor.boundingBox())!.height;
+
+			await card.getByRole("button", { name: "Read more about Beacon API" }).click();
+			await expect(card).toHaveClass(/is-expanded/);
+			await page.waitForTimeout(200);
+
+			const open = (await card.boundingBox())!;
+			expect(Math.round(open.width), `at ${width}px`).toBe(Math.round((await grid.boundingBox())!.width));
+			expect(Math.abs(open.y - before.y), `at ${width}px`).toBeLessThan(2);
+			expect((await neighbor.boundingBox())!.height, `at ${width}px`).toBeLessThanOrEqual(neighborHeight + 1);
+
+			// Closing from the bottom of the text brings the card back on screen.
+			await card.getByRole("button", { name: "Show less about Beacon API" }).click();
+			await page.waitForTimeout(200);
+			const closed = (await card.boundingBox())!;
+			expect(closed.y, `at ${width}px`).toBeGreaterThanOrEqual(0);
+			expect(closed.y, `at ${width}px`).toBeLessThan(450);
+		}
 	});
 
 	test("the results are not a scroll box", async ({ page }) => {
