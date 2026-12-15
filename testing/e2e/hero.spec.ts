@@ -122,6 +122,20 @@ test.describe("Hero", () => {
 		}
 	});
 
+	test("each page load starts on the next quote", async ({ page }) => {
+		await mockTestimonials(page);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const active = page.locator("#home .home-quote-item.is-active");
+		await expect(active).toContainText("Ada Lovelace");
+		await page.reload();
+		await expect(active).toContainText("Grace Hopper");
+		// Past the last one, it wraps back to the first.
+		await page.reload();
+		await expect(active).toContainText("Ada Lovelace");
+	});
+
 	test("the quote card rotates through the testimonials and can be paused", async ({ page }) => {
 		await page.clock.install();
 		await mockTestimonials(page);

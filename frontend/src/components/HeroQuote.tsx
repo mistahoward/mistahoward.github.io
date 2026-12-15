@@ -6,10 +6,25 @@ import { openingSentences } from "../utils/excerpt";
 // How long each quote stays up.
 const ROTATE_MS = 7000;
 
+// The id of the last quote this browser showed, so the next page load starts on the one after it.
+const LAST_SHOWN_KEY = "heroQuoteLastShown";
+
+// Storage can be blocked; then every load starts on the newest. So does a first visit, or one
+// whose last quote is gone: findIndex gives -1.
+const startIndex = (testimonials: Testimonial[]) => {
+	try {
+		const lastShown = localStorage.getItem(LAST_SHOWN_KEY);
+		return (testimonials.findIndex(t => String(t.id) === lastShown) + 1) % testimonials.length;
+	} catch {
+		return 0;
+	}
+};
+
 // The floating card by the portrait: the opening of each testimonial, one at a time. It holds still
 // while hovered or focused, and starts paused for people who asked for reduced motion.
+// Render it once there are testimonials: the starting quote is picked on mount.
 export const HeroQuote = ({ testimonials }: { testimonials: Testimonial[] }) => {
-	const [index, setIndex] = useState(0);
+	const [index, setIndex] = useState(() => startIndex(testimonials));
 	const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 	const [held, setHeld] = useState(false);
 
@@ -22,7 +37,15 @@ export const HeroQuote = ({ testimonials }: { testimonials: Testimonial[] }) => 
 		return () => clearInterval(timer);
 	}, [rotating, count]);
 
-	if (!count) return null;
+	const shownId = testimonials[index]?.id;
+	useEffect(() => {
+		if (shownId === undefined) return;
+		try {
+			localStorage.setItem(LAST_SHOWN_KEY, String(shownId));
+		} catch {
+			// Blocked storage only means the next load starts on the newest quote.
+		}
+	}, [shownId]);
 
 	return (
 		<div
