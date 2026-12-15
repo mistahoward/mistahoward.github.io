@@ -81,15 +81,16 @@ body.swal2-shown {
 .swal2-confirm {
 	background: var(--bs-primary) !important;
 	border-color: var(--bs-primary) !important;
-	color: white !important;
+	color: var(--ui-on-accent) !important;
 	font-weight: 500;
 	padding: 0.5rem 1.5rem;
 	border-radius: var(--bs-border-radius);
 	transition: all 0.2s ease;
 	
 	&:hover {
-		background: var(--bs-link-hover-color) !important;
-		border-color: var(--bs-link-hover-color) !important;
+		background: var(--ui-accent-fill-hover) !important;
+		border-color: var(--ui-accent-fill-hover) !important;
+		color: var(--ui-on-accent-hover) !important;
 		transform: translateY(-1px);
 	}
 }

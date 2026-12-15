@@ -93,8 +93,7 @@
 	cursor: pointer;
 
 	&:focus-visible {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 
 	// Filled buttons use --bs-primary in both themes, so the text stays the dark
@@ -189,8 +188,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 }
 
@@ -264,7 +262,7 @@
 }
 
 .hero-proof-arrow {
-	color: var(--ui-accent-text);
+	color: var(--bs-primary);
 }
 
 .hero-proof-links {
@@ -290,8 +288,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 }
 

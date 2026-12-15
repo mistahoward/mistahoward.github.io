@@ -42,8 +42,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: -2px;
+		@include focus-ring-inset;
 	}
 
 	@media (width >= 992px) {
@@ -76,8 +75,7 @@
 
 	&:focus-visible {
 		border-radius: 0.25rem;
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 4px;
+		@include focus-ring;
 	}
 }
 
@@ -121,22 +119,22 @@
 	color: var(--ui-accent-text);
 
 	&:hover {
-		text-decoration: underline;
-		color: var(--ui-accent-text);
+		border-color: var(--bs-primary);
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 
 	&--primary {
 		border-color: transparent;
-		background: var(--ui-accent-text);
+		background: var(--bs-primary);
 		color: var(--ui-on-accent);
 
 		&:hover {
-			color: var(--ui-on-accent);
+			border-color: transparent;
+			background: var(--ui-accent-fill-hover);
+			color: var(--ui-on-accent-hover);
 		}
 	}
 
@@ -188,8 +186,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 
 	@media (width >= 992px) {
@@ -469,13 +466,9 @@
 	margin-top: 0.5rem;
 	font-size: 0.8125rem;
 	font-weight: 600;
-	text-decoration: none;
 	color: var(--ui-accent-text);
 
-	&:hover {
-		text-decoration: underline;
-		color: var(--ui-accent-text);
-	}
+	@include accent-underline;
 }
 
 // Testimonials band
@@ -557,8 +550,7 @@
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--ui-accent-text);
-			outline-offset: 2px;
+			@include focus-ring;
 		}
 	}
 }

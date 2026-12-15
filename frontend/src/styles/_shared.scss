@@ -7,14 +7,23 @@
 	--ui-border-strong: rgba(var(--bs-body-color-rgb), 0.22);
 	--ui-hairline: rgba(var(--bs-body-color-rgb), 0.08);
 
-	// Orange that passes contrast as text: #f97316 is only 2.8:1 on white.
-	--ui-accent-text: #c2410c;
-	--ui-on-accent: #fff;
+	// #f97316 is too faint for small text on white, and darker oranges read as red. So small accent
+	// text is dark ink, and the orange stays in fills, borders, underlines and very large numbers.
+	--ui-accent-text: #212529;
+	--ui-link-underline: var(--bs-primary);
+	--ui-accent-fill-hover: #ea580c;
+	--ui-on-accent: #212529;
+	--ui-on-accent-hover: #111827;
+	--ui-focus-edge: #212529;
 }
 
 [data-bs-theme="dark"] {
 	--ui-accent-text: var(--bs-primary);
+	--ui-link-underline: var(--bs-primary);
+	--ui-accent-fill-hover: #f59e0b;
 	--ui-on-accent: #111827;
+	--ui-on-accent-hover: #111827;
+	--ui-focus-edge: transparent;
 }
 
 // Filter group: wrapping pills by default; the sidebar variant becomes a list on desktop.
@@ -67,8 +76,7 @@
 	}
 
 	&:has(.filter-input:focus-visible) {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 }
 
@@ -227,9 +235,16 @@
 			color: var(--ui-accent-text);
 		}
 
-		// Inside the tab, since the scrolling row would clip it.
+		// Bars above and below the text: the scrolling row clips an outer ring, and with no side
+		// padding an inner one would cover the letters. The outline is for high-contrast modes.
 		&:has(.filter-input:focus-visible) {
+			outline: 2px solid transparent;
 			outline-offset: -2px;
+			box-shadow:
+				inset 0 -3px 0 var(--bs-primary),
+				inset 0 -5px 0 var(--ui-focus-edge),
+				inset 0 2px 0 var(--bs-primary),
+				inset 0 4px 0 var(--ui-focus-edge);
 		}
 	}
 }
@@ -303,14 +318,11 @@
 	font-weight: 600;
 	color: var(--ui-accent-text);
 
-	&:hover {
-		text-decoration: underline;
-	}
+	@include accent-underline;
 
 	&:focus-visible {
 		border-radius: 0.25rem;
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 
 	@media (width >= 992px) {
@@ -351,8 +363,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 }
 

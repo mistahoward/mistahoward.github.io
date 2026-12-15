@@ -35,6 +35,37 @@ $memorial-accent: #ffd700;
 $memorial-text-dark: #4a148c;
 $memorial-border-light: #d1c4e9;
 
+@mixin orange-underline {
+	text-decoration: underline;
+	text-decoration-color: var(--ui-link-underline);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.15em;
+}
+
+// Text links and link-style buttons: the orange is in the underline, since small orange text
+// is too faint on white.
+@mixin accent-underline {
+	@include orange-underline;
+
+	&:hover {
+		text-decoration-thickness: 3px;
+	}
+}
+
+// Keyboard focus: an orange outline, with a thin dark ring inside it so it shows on white.
+@mixin focus-ring {
+	outline: 2px solid var(--bs-primary);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 2px var(--ui-focus-edge);
+}
+
+// The same, drawn inside the control, for places that would clip it.
+@mixin focus-ring-inset {
+	outline: 2px solid var(--bs-primary);
+	outline-offset: -2px;
+	box-shadow: inset 0 0 0 4px var(--ui-focus-edge);
+}
+
 :root {
 	--bs-primary: #f97316;
 	--bs-primary-rgb: 249, 115, 22;
@@ -66,13 +97,13 @@ $memorial-border-light: #d1c4e9;
 	--bs-body-bg: #fff;
 	--bs-body-color: #212529;
 	--bs-body-color-rgb: 33, 37, 41;
-	--bs-link-color: #f97316;
-	--bs-link-hover-color: #ea580c;
+	--bs-link-color: #212529;
+	--bs-link-hover-color: #111827;
 	--bs-border-color: #dee2e6;
 	--bs-border-color-translucent: rgb(0 0 0 / 17.5%);
 	--bs-heading-color: #212529;
-	--bs-link-color-rgb: 249, 115, 22;
-	--bs-link-hover-color-rgb: 234, 88, 12;
+	--bs-link-color-rgb: 33, 37, 41;
+	--bs-link-hover-color-rgb: 17, 24, 39;
 	--bs-code-color: #d63384;
 	--bs-highlight-bg: #fff3cd;
 	--bs-success: #198754;
