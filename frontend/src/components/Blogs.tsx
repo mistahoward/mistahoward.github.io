@@ -1,19 +1,22 @@
-import { useEffect, useState, useRef, useMemo } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import { FaMagnifyingGlass } from "react-icons/fa6";
 import { BlogPost } from "../types/blog-editor.types";
 import { YakShaverSpinner } from "./shared/YakShaverSpinner";
-import { format } from "date-fns";
+import { FilterGroup } from "./shared/FilterGroup";
 import { API_URL } from "../utils/api";
+import { formatMonthYear } from "../utils/ui";
+import { padNumber, postNumbers, postTime, readingMinutes, shortExcerpt, topicOptions } from "../utils/blogList";
+
+// Posts shown before "Show all" kicks in.
+const PREVIEW = 4;
 
 export const Blogs = () => {
 	const [posts, setPosts] = useState<BlogPost[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
-	const [allTags, setAllTags] = useState<string[]>([]);
-	const [selectedTags, setSelectedTags] = useState<string[]>([]);
-	const [sortOrder, setSortOrder] = useState<"latest" | "oldest">("latest");
 	const [search, setSearch] = useState("");
-	const [tagDropdownOpen, setTagDropdownOpen] = useState(false);
-	const tagDropdownRef = useRef<HTMLDivElement>(null);
+	const [topic, setTopic] = useState("all");
+	const [showAll, setShowAll] = useState(false);
 
 	useEffect(() => {
 		setLoading(true);
@@ -28,25 +31,16 @@ export const Blogs = () => {
 				setError("Failed to load blog posts.");
 				setLoading(false);
 			});
-		// Fetch all tags for filter using public endpoint
-		fetch(`${API_URL}/api/tags`)
-			.then(res => res.json())
-			.then(data => {
-				const tags = Array.isArray(data) ? data : data.data || [];
-				setAllTags(tags.map((t: any) => t.name));
-			});
 	}, []);
 
 	// Handle scrolling to blogs section when navigating to /blogs
 	useEffect(() => {
 		if (!loading && window.location.pathname === "/blogs") {
-			console.log("Blogs component: Finished loading, checking if we need to scroll");
 			// Small delay to ensure DOM is ready
 			setTimeout(() => {
 				const element = document.getElementById("blogs");
 				const navbar = document.querySelector<HTMLElement>(".custom-navbar");
 				if (element) {
-					console.log("Blogs component: Scrolling to blogs section");
 					const navbarHeight = navbar ? navbar.offsetHeight : 0;
 					const offset = navbarHeight + 8;
 					const rect = element.getBoundingClientRect();
@@ -58,177 +52,164 @@ export const Blogs = () => {
 		}
 	}, [loading]);
 
-	// Close dropdown when clicking outside
-	useEffect(() => {
-		const handleClickOutside = (event: MouseEvent) => {
-			if (tagDropdownRef.current && !tagDropdownRef.current.contains(event.target as Node)) {
-				setTagDropdownOpen(false);
-			}
-		};
+	const publishedPosts = useMemo(() => posts.filter(post => post.published), [posts]);
 
-		document.addEventListener("mousedown", handleClickOutside);
-		return () => document.removeEventListener("mousedown", handleClickOutside);
-	}, []);
+	// Newest first by postTime.
+	const newestFirst = useMemo(() => [...publishedPosts].sort((a, b) => postTime(b) - postTime(a)), [publishedPosts]);
 
-	const handleTagToggle = (tag: string) => {
-		setSelectedTags(prev => (prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]));
-	};
+	// Numbers count from the oldest published post, so they don't shift while filtering.
+	const numbers = useMemo(() => postNumbers(publishedPosts), [publishedPosts]);
+	const topics = useMemo(() => topicOptions(publishedPosts), [publishedPosts]);
 
-	const clearAllTags = () => {
-		setSelectedTags([]);
-	};
-
-	// Filter, search, and sort posts
 	const filteredPosts = useMemo(() => {
-		const matchesSearch = (post: BlogPost) =>
-			post.title.toLowerCase().includes(search.toLowerCase()) ||
-			(post.excerpt && post.excerpt.toLowerCase().includes(search.toLowerCase())) ||
-			(post.content && post.content.toLowerCase().includes(search.toLowerCase()));
+		const query = search.trim().toLowerCase();
+		return newestFirst.filter(post => {
+			if (topic !== "all" && !post.tags?.includes(topic)) return false;
+			if (!query) return true;
+			return (
+				post.title.toLowerCase().includes(query) ||
+				(post.excerpt ?? "").toLowerCase().includes(query) ||
+				(post.tags ?? []).some(tag => tag.toLowerCase().includes(query))
+			);
+		});
+	}, [newestFirst, topic, search]);
 
-		const matchesTags = (post: BlogPost) => selectedTags.length === 0 || selectedTags.some(tag => post.tags?.includes(tag));
+	const shownPosts = showAll ? filteredPosts : filteredPosts.slice(0, PREVIEW);
+	const latestId = newestFirst.length > 0 ? newestFirst[0].id : null;
+	const hasFilters = topic !== "all" || search.trim() !== "";
+	const hasMore = filteredPosts.length > shownPosts.length || (showAll && filteredPosts.length > PREVIEW);
 
-		return posts
-			.filter(post => matchesSearch(post) && matchesTags(post))
-			.sort((a, b) => {
-				const aDate = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-				const bDate = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-				return sortOrder === "latest" ? bDate - aDate : aDate - bDate;
-			});
-	}, [posts, search, selectedTags, sortOrder]);
+	const handleTopicSelect = (value: string) => {
+		setTopic(value);
+		setShowAll(false);
+	};
+
+	const handleSearch = (value: string) => {
+		setSearch(value);
+		setShowAll(false);
+	};
+
+	const clearFilters = () => {
+		setTopic("all");
+		setSearch("");
+		setShowAll(false);
+	};
 
 	if (loading) return <YakShaverSpinner />;
 	if (error) return <div className="text-danger text-center my-5">{error}</div>;
 
 	return (
-		<section id="blogs" className="min-vh-100 d-flex align-items-center justify-content-center">
-			<div className="container">
-				<div className="row justify-content-center">
-					<div className="col-12">
-						<h2 className="display-4 fw-bold mb-4 text-center">Blogs</h2>
-						<div className="d-flex flex-wrap gap-3 align-items-center mb-4 justify-content-center mt-4">
-							<div className="d-flex align-items-center gap-2" style={{ minWidth: 300, maxWidth: 400 }}>
-								<input
-									type="text"
-									className="form-control"
-									placeholder="Search blogs..."
-									value={search}
-									onInput={e => setSearch((e.target as HTMLInputElement).value)}
-								/>
-							</div>
+		<section id="blogs" className="blogs-section">
+			<div className="blogs-wrap">
+				<header className="blogs-head">
+					<div className="blogs-head-text">
+						<p className="blogs-kicker">Blog</p>
+						<h2 className="blogs-title">Things I&rsquo;ve written</h2>
+						<p className="blogs-sub">AI, ADHD, engineering, and life at home. Newest first.</p>
+					</div>
+					<label className="blogs-search">
+						<span className="visually-hidden">Search posts</span>
+						<FaMagnifyingGlass aria-hidden="true" />
+						<input
+							type="search"
+							placeholder="Search posts"
+							value={search}
+							onInput={e => handleSearch((e.target as HTMLInputElement).value)}
+						/>
+					</label>
+				</header>
 
-							<button
-								type="button"
-								className="btn btn-outline-secondary d-flex align-items-center"
-								onClick={() => setSortOrder(sortOrder === "latest" ? "oldest" : "latest")}
-								title={`Sort by date (${sortOrder === "latest" ? "Latest" : "Oldest"} first)`}
-							>
-								{sortOrder === "latest" ? "Latest" : "Oldest"}
-							</button>
+				<FilterGroup
+					name="blog-topic"
+					legend="Topic"
+					noun={["post", "posts"]}
+					options={topics}
+					selected={topic}
+					onSelect={handleTopicSelect}
+					variant="pills"
+					compact
+				/>
 
-							<div className="position-relative" ref={tagDropdownRef}>
+				{hasFilters && (
+					<p className="blogs-status" role="status">
+						{filteredPosts.length} {filteredPosts.length === 1 ? "post" : "posts"}
+						{topic !== "all" ? ` about ${topic}` : ""}
+						{search.trim() !== "" ? ` matching “${search.trim()}”` : ""}
+						<button type="button" className="blogs-clear" onClick={clearFilters}>
+							Clear
+						</button>
+					</p>
+				)}
+
+				{filteredPosts.length === 0 ? (
+					<div className="blogs-empty">
+						<p>No posts match.</p>
+						<button type="button" className="blogs-clear" onClick={clearFilters}>
+							Clear
+						</button>
+					</div>
+				) : (
+					<>
+						<ol className="blogs-list">
+							{shownPosts.map((post, index) => {
+								const isLatest = post.id === latestId;
+								return (
+									<li key={post.id} className={`blogs-item${index === 0 ? " blogs-item--lead" : ""}`}>
+										<article className="blogs-post">
+											<div className={`blogs-num${isLatest ? " blogs-num--latest" : ""}`} aria-hidden="true">
+												<span className="blogs-num-label">Post no.</span>
+												<span className="blogs-num-value">{padNumber(numbers.get(post.id) ?? 0)}</span>
+											</div>
+											<div className="blogs-body">
+												<p className="blogs-meta">
+													{isLatest && <span className="blogs-latest">Latest</span>}
+													<span className="blogs-date">
+														{formatMonthYear(post.publishedAt || post.createdAt)}
+													</span>
+													<span className="blogs-read"> · {readingMinutes(post.content)} min read</span>
+												</p>
+												<h3 className="blogs-post-title">
+													<a href={`/blog/${post.slug}`} className="blogs-link">
+														{post.title}
+													</a>
+												</h3>
+												<p className="blogs-excerpt">{shortExcerpt(post)}</p>
+												<ul className="tech-chip-list blogs-tags" aria-label="Topics">
+													{(post.tags ?? []).map(tag => (
+														<li key={tag} className={`tech-chip${tag === topic ? " blogs-tag--match" : ""}`}>
+															{tag}
+														</li>
+													))}
+												</ul>
+												<span className="blogs-readmore" aria-hidden="true">
+													Read the post →
+												</span>
+											</div>
+											<span className="blogs-arrow" aria-hidden="true">
+												→
+											</span>
+										</article>
+									</li>
+								);
+							})}
+						</ol>
+
+						{hasMore && (
+							<div className="show-all">
 								<button
-									className="btn btn-outline-secondary dropdown-toggle"
 									type="button"
-									onClick={() => setTagDropdownOpen(!tagDropdownOpen)}
-									style={{ minWidth: 150 }}
+									className="show-all-button"
+									aria-expanded={showAll}
+									onClick={() => setShowAll(!showAll)}
 								>
-									{selectedTags.length === 0
-										? "Filter by tags"
-										: selectedTags.length === 1
-											? selectedTags[0]
-											: `${selectedTags.length} tags`}
+									{showAll
+										? "Show fewer"
+										: `Show all ${filteredPosts.length} posts${topic !== "all" ? ` about ${topic}` : ""}`}
 								</button>
-								{tagDropdownOpen && (
-									<div className="dropdown-menu show" style={{ width: "100%", maxHeight: 300, overflowY: "auto" }}>
-										{selectedTags.length > 0 && (
-											<div className="dropdown-item">
-												<button className="btn btn-sm btn-outline-danger" onClick={clearAllTags} type="button">
-													Clear all
-												</button>
-											</div>
-										)}
-										<div className="dropdown-divider"></div>
-										{allTags.map(tag => (
-											<label
-												key={tag}
-												className="dropdown-item d-flex align-items-center"
-												style={{ cursor: "pointer" }}
-											>
-												<input
-													type="checkbox"
-													className="form-check-input me-2"
-													checked={selectedTags.includes(tag)}
-													onChange={() => handleTagToggle(tag)}
-												/>
-												{tag}
-											</label>
-										))}
-									</div>
-								)}
-							</div>
-						</div>
-
-						{/* Blog Posts Grid */}
-						{filteredPosts.length === 0 ? (
-							<div className="text-center">
-								<p className="fs-5 text-muted">No blog posts found.</p>
-								{(search || selectedTags.length > 0) && (
-									<button
-										className="btn btn-outline-primary btn-sm"
-										onClick={() => {
-											setSearch("");
-											setSelectedTags([]);
-										}}
-									>
-										Clear filters
-									</button>
-								)}
-							</div>
-						) : (
-							<div className="row g-4">
-								{filteredPosts.map(post => (
-									<div key={post.id} className="col-12 col-md-6 col-lg-4">
-										<a href={`/blog/${post.slug}`} className="card h-100 blog-card text-decoration-none">
-											<div className="card-body d-flex flex-column">
-												<h3 className="card-title h5 mb-2">{post.title}</h3>
-												{post.excerpt && (
-													<p className="card-text text-muted flex-grow-1" style={{ fontSize: "0.9rem" }}>
-														{post.excerpt.length > 120 ? `${post.excerpt.substring(0, 120)}...` : post.excerpt}
-													</p>
-												)}
-												<div className="mt-auto">
-													{post.tags && post.tags.length > 0 && (
-														<div className="mb-2">
-															{post.tags.slice(0, 3).map(tag => (
-																<span
-																	key={tag}
-																	className="badge bg-secondary me-1"
-																	style={{ fontSize: "0.75rem" }}
-																>
-																	{tag}
-																</span>
-															))}
-															{post.tags.length > 3 && (
-																<span className="badge bg-light text-dark" style={{ fontSize: "0.75rem" }}>
-																	+{post.tags.length - 3}
-																</span>
-															)}
-														</div>
-													)}
-													<div className="text-end text-secondary small">
-														{post.published && post.publishedAt
-															? format(new Date(post.publishedAt), "PPP")
-															: ""}
-													</div>
-												</div>
-											</div>
-										</a>
-									</div>
-								))}
 							</div>
 						)}
-					</div>
-				</div>
+					</>
+				)}
 			</div>
 		</section>
 	);
