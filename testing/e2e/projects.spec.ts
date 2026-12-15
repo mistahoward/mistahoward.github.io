@@ -1,4 +1,5 @@
 import { test, expect, Page } from "@playwright/test";
+import { parseHighlights } from "../../frontend/src/utils/highlights";
 
 // The nav and footer carry links with names like the section's own buttons, so every
 // locator here is scoped to the #projects section.
@@ -116,6 +117,26 @@ const mockProjects = async (page: Page, projects: object[] = PROJECTS) => {
 	await page.route("**azuresearch-usnc.nuget.org/**", route => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
 	await page.route("**example.com/**", route => route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG }));
 };
+
+const RESULTS = "90% | faster page loads\n40+ | unit tests\nLive | uptime updates";
+
+// The same projects with highlights added by name, and optionally with no images.
+const withHighlights = (byName: Record<string, string>, { images = true } = {}) =>
+	PROJECTS.map(project => ({ ...project, ...(images ? {} : { imageUrl: "" }), highlights: byName[project.name] ?? null }));
+
+test.describe("parseHighlights", () => {
+	test("reads one result per line, up to three", () => {
+		expect(parseHighlights("90% | faster\r\n\r\n | no value\nLive\n A | b | c \nD | dropped")).toEqual([
+			{ value: "90%", label: "faster" },
+			{ value: "Live", label: "" },
+			{ value: "A", label: "b | c" },
+		]);
+	});
+
+	test("gives nothing for a project without any", () => {
+		for (const empty of [undefined, null, "", " \n "]) expect(parseHighlights(empty)).toEqual([]);
+	});
+});
 
 test.describe("Projects", () => {
 	test("the section head shows 'Things I've built' as an h2", async ({ page }) => {
@@ -267,6 +288,64 @@ test.describe("Projects", () => {
 			expect(closed.y, `at ${width}px`).toBeGreaterThanOrEqual(0);
 			expect(closed.y, `at ${width}px`).toBeLessThan(450);
 		}
+	});
+
+	test("highlights lead the section in place of an image", async ({ page }) => {
+		await mockProjects(page, withHighlights({ "Beacon API": RESULTS }, { images: false }));
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		// Alpha Board is newer, but has nothing to show.
+		const featured = page.locator("#projects .project-featured");
+		await expect(featured.getByRole("heading", { level: 3, name: "Beacon API" })).toBeVisible();
+		await expect(featured.getByRole("list", { name: "Results" }).getByRole("listitem")).toHaveText([
+			"90% faster page loads",
+			"40+ unit tests",
+			"Live uptime updates",
+		]);
+		await expect(featured.locator(".project-featured-panel-icon")).toHaveCount(0);
+		await expect(featured.locator("img")).toHaveCount(0);
+	});
+
+	test("the newest project with an image or highlights is featured, and an image wins over highlights", async ({ page }) => {
+		const featured = page.locator("#projects .project-featured");
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+
+		// Delta Dashboard's image is newer than Echo Engine's highlights.
+		await mockProjects(page, withHighlights({ "Echo Engine": RESULTS, "Delta Dashboard": RESULTS }));
+		await page.goto("/");
+		await expect(featured.getByRole("heading", { level: 3, name: "Delta Dashboard" })).toBeVisible();
+		await expect(featured.locator(".project-featured-image")).toHaveCount(1);
+		await expect(featured.locator(".project-highlights")).toHaveCount(0);
+
+		// Alpha Board's highlights are newer than Delta Dashboard's image.
+		await mockProjects(page, withHighlights({ "Alpha Board": RESULTS }));
+		await page.goto("/");
+		await expect(featured.getByRole("heading", { level: 3, name: "Alpha Board" })).toBeVisible();
+		await expect(featured.locator(".project-highlights")).toBeVisible();
+	});
+
+	test("an ordinary card shows its highlights only once it is open", async ({ page }) => {
+		// Alpha Board is newer, so it takes the featured card and leaves Beacon API in the grid.
+		await mockProjects(page, withHighlights({ "Alpha Board": RESULTS, "Beacon API": RESULTS }));
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const card = page.locator("#projects .projects-grid .project-card", { hasText: "Beacon API" });
+		await expect(card).toBeVisible();
+		await expect(card.locator(".project-highlights")).toHaveCount(0);
+		await card.getByRole("button", { name: "Read more about Beacon API" }).click();
+		await expect(card.getByRole("list", { name: "Results" })).toContainText("90% faster page loads");
+	});
+
+	test("a long result never makes a small phone scroll sideways", async ({ page }) => {
+		await mockProjects(page, withHighlights({ "Alpha Board": `${"W".repeat(40)} | a very long result\n${"W".repeat(40)} | another\n90% | short` }));
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.goto("/");
+
+		await expect(page.locator("#projects .project-highlights--hero")).toBeVisible();
+		const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+		expect(overflow).toBeLessThanOrEqual(0);
 	});
 
 	test("the results are not a scroll box", async ({ page }) => {

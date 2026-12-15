@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { FaChevronDown, FaExternalLinkAlt } from "react-icons/fa";
 import { Project } from "../../types/data-manager.types";
+import { parseHighlights } from "../../utils/highlights";
 import { splitTechnologies } from "../../utils/technologies";
 import { useReturnOnCollapse } from "../../utils/useReturnOnCollapse";
 import { TechChips } from "../shared/TechChips";
 import { ProjectBadges } from "./ProjectBadges";
+import { ProjectHighlights } from "./ProjectHighlights";
 
 const PREVIEW_TECH_COUNT = 3;
 
@@ -55,7 +57,7 @@ interface ProjectCardProps {
 }
 
 // Closed: the first paragraph (clamped), a few tech chips and Read more. Open: every paragraph,
-// the image if there is one, and every chip.
+// the image and highlights if there are any, and every chip.
 export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow = false }: ProjectCardProps) => {
 	const cardRef = useRef<HTMLElement>(null);
 	const summaryRef = useRef<HTMLParagraphElement>(null);
@@ -64,10 +66,12 @@ export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow
 
 	const paragraphs = splitParagraphs(project.description);
 	const techs = splitTechnologies(project.technologies);
+	const highlights = parseHighlights(project.highlights);
 	const previewTechs = techs.slice(0, PREVIEW_TECH_COUNT);
 	const hiddenTechCount = techs.length - previewTechs.length;
 	const hasDetails =
-		!inRow && (expanded || clamped || paragraphs.length > 1 || hiddenTechCount > 0 || !!project.imageUrl);
+		!inRow &&
+		(expanded || clamped || paragraphs.length > 1 || hiddenTechCount > 0 || !!project.imageUrl || highlights.length > 0);
 	const showPreviewTechs = !expanded && techs.length > 0;
 
 	const titleId = `project-${project.id}-title`;
@@ -92,6 +96,7 @@ export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow
 
 			<div id={detailsId} className="project-card-body">
 				{expanded && project.imageUrl && <img src={project.imageUrl} alt={project.name} className="project-image" />}
+				{expanded && highlights.length > 0 && <ProjectHighlights highlights={highlights} variant="inline" />}
 				{paragraphs.length > 0 && (
 					<div className="project-description">
 						{expanded ? (

@@ -1,6 +1,7 @@
 import { useRef, useState } from "preact/hooks";
 import { FaChevronDown } from "react-icons/fa";
 import { Project } from "../../types/data-manager.types";
+import { parseHighlights } from "../../utils/highlights";
 import { holdScroll } from "../../utils/holdScroll";
 import { renderIcon } from "../../utils/iconMap";
 import { splitTechnologies, techIconName } from "../../utils/technologies";
@@ -8,6 +9,7 @@ import { useReturnOnCollapse } from "../../utils/useReturnOnCollapse";
 import { TechChips } from "../shared/TechChips";
 import { ProjectBadges } from "./ProjectBadges";
 import { splitParagraphs, typeLabel, useIsClamped } from "./ProjectCard";
+import { ProjectHighlights } from "./ProjectHighlights";
 
 const PREVIEW_TECH_COUNT = 5;
 const PANEL_ICON_COUNT = 6;
@@ -17,7 +19,7 @@ interface ProjectFeaturedProps {
 }
 
 // The one project that leads the section: its image next to the pitch, links and badges.
-// Without an image, a panel of its technology icons fills that side.
+// Without an image, its highlights fill that side, or else a panel of its technology icons.
 export const ProjectFeatured = ({ project }: ProjectFeaturedProps) => {
 	const [expanded, setExpanded] = useState(false);
 	const cardRef = useRef<HTMLElement>(null);
@@ -28,6 +30,7 @@ export const ProjectFeatured = ({ project }: ProjectFeaturedProps) => {
 	const previewTechs = techs.slice(0, PREVIEW_TECH_COUNT);
 	const hiddenTechCount = techs.length - previewTechs.length;
 	const paragraphs = splitParagraphs(project.description);
+	const highlights = parseHighlights(project.highlights);
 	const panelIcons = techs
 		.map(tech => renderIcon(techIconName(tech), 32, ""))
 		.filter(Boolean)
@@ -36,9 +39,9 @@ export const ProjectFeatured = ({ project }: ProjectFeaturedProps) => {
 
 	return (
 		<article ref={cardRef} className="project-featured" aria-labelledby="project-featured-title">
-			{project.imageUrl ? (
-				<img src={project.imageUrl} alt="" loading="lazy" className="project-featured-image" />
-			) : (
+			{project.imageUrl && <img src={project.imageUrl} alt="" loading="lazy" className="project-featured-image" />}
+			{!project.imageUrl && highlights.length > 0 && <ProjectHighlights highlights={highlights} variant="hero" />}
+			{!project.imageUrl && highlights.length === 0 && (
 				<div className="project-featured-panel" aria-hidden="true">
 					{panelIcons.map((icon, index) => (
 						<span key={index} className="project-featured-panel-icon">

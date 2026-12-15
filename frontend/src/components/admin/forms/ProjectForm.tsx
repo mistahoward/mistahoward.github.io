@@ -38,6 +38,23 @@ export const ProjectForm = ({ formData, setFormData, onSubmit, onCancel, editing
 					rows={3}
 				/>
 			</div>
+			<div className="mb-3">
+				<label className="form-label" htmlFor="project-highlights">
+					Highlights <span className="text-muted">(optional)</span>
+				</label>
+				<textarea
+					id="project-highlights"
+					className="form-control"
+					aria-describedby="project-highlights-help"
+					value={formData.highlights}
+					onChange={e => setFormData({ ...formData, highlights: (e.target as HTMLTextAreaElement).value })}
+					placeholder="90% | performance increase"
+					rows={3}
+				/>
+				<div id="project-highlights-help" className="form-text">
+					Up to 3, one per line: a short result, a |, then what it means. Without an image, the featured card shows these instead.
+				</div>
+			</div>
 			<div className="row">
 				<div className="col-md-6 mb-3">
 					<label className="form-label">GitHub URL</label>
