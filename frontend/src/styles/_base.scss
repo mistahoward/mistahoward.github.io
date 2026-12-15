@@ -1,3 +1,10 @@
+// Any link that shows an underline gets the orange one. Links without one are unaffected.
+a {
+	text-decoration-color: var(--ui-link-underline);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.15em;
+}
+
 * {
 	font-family: Inter, sans-serif;
 	font-optical-sizing: auto;

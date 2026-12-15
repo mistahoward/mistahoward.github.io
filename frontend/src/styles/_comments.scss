@@ -68,13 +68,9 @@
 			color: var(--bs-secondary);
 			
 			a {
-				text-decoration: none;
-				color: var(--bs-link-color);
-				
-				&:hover {
-					text-decoration: underline;
-					color: var(--bs-link-hover-color);
-				}
+				color: var(--ui-accent-text);
+
+				@include accent-underline;
 			}
 		}
 		
@@ -108,11 +104,12 @@
 				&.btn-primary {
 					background-color: var(--bs-primary);
 					border-color: var(--bs-primary);
-					color: white;
+					color: var(--ui-on-accent);
 					
 					&:hover:not(:disabled) {
-						background-color: var(--bs-primary-text-emphasis);
-						border-color: var(--bs-primary-text-emphasis);
+						background-color: var(--ui-accent-fill-hover);
+						border-color: var(--ui-accent-fill-hover);
+						color: var(--ui-on-accent-hover);
 					}
 				}
 				
@@ -202,14 +199,10 @@
 					flex-wrap: wrap;
 					
 					.github-link {
-						color: var(--bs-primary);
-						text-decoration: none;
-						transition: color 0.15s ease-in-out;
+						color: var(--ui-accent-text);
 						font-size: 0.9rem;
-						
-						&:hover {
-							color: var(--bs-primary-text-emphasis);
-						}
+
+						@include accent-underline;
 					}
 				}
 				
@@ -428,7 +421,7 @@
 	
 	&.author {
 		background-color: var(--bs-primary);
-		color: white;
+		color: var(--ui-on-accent);
 	}
 	
 	&.moderator {

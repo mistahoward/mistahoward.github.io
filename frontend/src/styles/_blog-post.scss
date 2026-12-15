@@ -9,8 +9,7 @@
 
 	a:focus-visible,
 	button:focus-visible {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 }
 
@@ -33,7 +32,8 @@
 	font-size: 0.9375rem;
 	font-weight: 600;
 	color: var(--ui-accent-text);
-	text-decoration: none;
+
+	@include accent-underline;
 }
 
 // Header: number, title, lede. Phone is one column with the number in a row.
@@ -64,7 +64,7 @@
 	font-weight: 800;
 	line-height: 0.82;
 	letter-spacing: -0.05em;
-	color: var(--ui-accent-text);
+	color: var(--bs-primary);
 	margin: 0;
 }
 
@@ -181,8 +181,8 @@
 
 	a {
 		color: var(--ui-accent-text);
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
+
+		@include accent-underline;
 	}
 
 	img {
@@ -282,8 +282,7 @@
 
 	// The stretched link takes the focus ring instead of the text.
 	&:has(.post-keep-link:focus-visible) {
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 0.25rem;
+		@include focus-ring;
 	}
 }
 
@@ -506,6 +505,8 @@
 		font-weight: 600;
 		color: var(--ui-accent-text);
 		cursor: pointer;
+
+		@include accent-underline;
 	}
 
 	.blog-post-body {
@@ -541,7 +542,7 @@
 	.post-keep-arrow {
 		grid-area: arrow;
 		display: block;
-		color: var(--ui-accent-text);
+		color: var(--bs-primary);
 	}
 
 	.comments-head {

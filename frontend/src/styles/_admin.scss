@@ -97,13 +97,9 @@
 		}
 		
 		a {
-			color: var(--bs-link-color);
-			text-decoration: none;
-			
-			&:hover {
-				text-decoration: underline;
-				color: var(--bs-link-hover-color);
-			}
+			color: var(--ui-accent-text);
+
+			@include accent-underline;
 		}
 		
 		code {

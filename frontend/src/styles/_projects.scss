@@ -26,8 +26,7 @@
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--bs-primary);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 
 	// Phones: the search drops below the pills and takes the full width.
@@ -63,7 +62,7 @@
 	}
 
 	&:hover .project-featured-title {
-		color: var(--ui-accent-text);
+		@include orange-underline;
 	}
 
 	@media (width < 576px) {
@@ -145,8 +144,7 @@
 	text-decoration: none;
 
 	&:focus-visible {
-		outline: 2px solid var(--bs-primary);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 
 	&--primary {
@@ -218,12 +216,11 @@
 	cursor: pointer;
 
 	&:hover .project-row-name {
-		color: var(--ui-accent-text);
+		@include orange-underline;
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--bs-primary);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 }
 
@@ -284,7 +281,7 @@
 	}
 
 	&:hover .project-title {
-		color: var(--ui-accent-text);
+		@include orange-underline;
 	}
 }
 
@@ -336,13 +333,9 @@
 
 .project-meta-link {
 	font-weight: 500;
-	text-decoration: none;
 	color: var(--ui-accent-text);
 
-	&:hover {
-		text-decoration: underline;
-		color: var(--ui-accent-text);
-	}
+	@include accent-underline;
 }
 
 .project-meta-icon {
@@ -421,14 +414,11 @@
 	font-weight: 600;
 	color: var(--ui-accent-text);
 
-	&:hover {
-		text-decoration: underline;
-	}
+	@include accent-underline;
 
 	&:focus-visible {
 		border-radius: 0.25rem;
-		outline: 2px solid var(--ui-accent-text);
-		outline-offset: 2px;
+		@include focus-ring;
 	}
 }
 
