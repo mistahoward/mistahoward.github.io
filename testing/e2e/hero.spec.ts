@@ -110,4 +110,35 @@ test.describe("Hero", () => {
 		// The avatars are decorative; the newest clientName (Ada Lovelace) leads.
 		await expect(page.locator("#home .hero-proof-avatar").first()).toHaveText("AL");
 	});
+
+	test("the portrait is a circle, not an oval", async ({ page }) => {
+		for (const viewport of [DESKTOP_VIEWPORT, { width: 768, height: 1024 }, MOBILE_VIEWPORT]) {
+			await page.setViewportSize(viewport);
+			await page.goto("/");
+
+			const portrait = await page.locator("#home .hero-portrait").boundingBox();
+			expect(portrait).not.toBeNull();
+			expect(Math.round(portrait!.width)).toBe(Math.round(portrait!.height));
+		}
+	});
+
+	test("the quote card rotates through the testimonials and can be paused", async ({ page }) => {
+		await page.clock.install();
+		await mockTestimonials(page);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const active = page.locator("#home .home-quote-item.is-active");
+		await expect(active).toContainText("Ada Lovelace, Analytical Engines");
+
+		await page.clock.runFor(7000);
+		await expect(active).toContainText("Grace Hopper, Compilers Inc");
+
+		await page.getByRole("button", { name: "Pause testimonials" }).click();
+		// Move away, so it's the pause that stops it and not the hover.
+		await page.mouse.move(0, 0);
+		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+		await page.clock.runFor(21000);
+		await expect(active).toContainText("Grace Hopper, Compilers Inc");
+	});
 });
