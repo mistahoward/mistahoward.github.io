@@ -1,9 +1,27 @@
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { route } from "preact-router";
 import { FiArrowRight } from "react-icons/fi";
 import { Hero } from "./Hero";
 import { HeroProof, scrollToSection } from "./HeroProof";
+import { HeroQuote } from "./HeroQuote";
+import { timestamp } from "./about/Testimonials";
+import { Testimonial } from "../types/testimonials-list.types";
+import { fetchItems } from "../utils/crud";
 
 export const Home = () => {
+	// Shared by the proof line and the quote card.
+	const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+
+	useEffect(() => {
+		fetchItems<Testimonial>({ endpoint: "/api/testimonials", onSuccess: setTestimonials });
+	}, []);
+
+	// Newest first, the same way Testimonials.tsx sorts its list.
+	const newestFirst = useMemo(
+		() => [...testimonials].sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt)),
+		[testimonials]
+	);
+
 	return (
 		<section id="home" className="home">
 			<div className="home-inner">
@@ -33,14 +51,11 @@ export const Home = () => {
 							Get in touch
 						</a>
 					</div>
-					<HeroProof />
+					<HeroProof testimonials={newestFirst} />
 				</div>
 				<div className="home-visual">
 					<Hero />
-					<figure className="home-quote">
-						<blockquote>&ldquo;One of the brightest engineers I have ever known.&rdquo;</blockquote>
-						<figcaption>Jaime Castillo III, Compyl</figcaption>
-					</figure>
+					<HeroQuote testimonials={newestFirst} />
 				</div>
 			</div>
 		</section>
