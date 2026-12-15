@@ -1,19 +1,25 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { BlogPost } from "../types/blog-editor.types";
 import { YakShaverSpinner } from "./shared/YakShaverSpinner";
 import { format } from "date-fns";
 import { route } from "preact-router";
 import { markdownToHtml } from "../utils/markdown";
 import { API_URL } from "../utils/api";
+import { rememberedPost } from "../utils/blogPostCache";
 import { updatePageTitle } from "../utils/title";
 import { CommentsSection } from "./comments/CommentsSection";
 
 const BlogPostPage = (props: { slug?: string }) => {
 	const { slug } = props;
-	console.log("BlogPostPage: Component mounted with props:", props, "slug:", slug);
-	const [post, setPost] = useState<BlogPost | null>(null);
-	const [loading, setLoading] = useState(true);
+	const [post, setPost] = useState<BlogPost | null>(() => rememberedPost(slug));
+	const [loading, setLoading] = useState(!post);
 	const [error, setError] = useState("");
+
+	// Start at the top, not at the scroll position the list was left at. "instant" skips the
+	// site's smooth scrolling.
+	useLayoutEffect(() => {
+		window.scrollTo({ top: 0, behavior: "instant" });
+	}, [slug]);
 
 	useEffect(() => {
 		if (!slug) {
@@ -21,11 +27,21 @@ const BlogPostPage = (props: { slug?: string }) => {
 			setLoading(false);
 			return;
 		}
+
+		// Opened from the list: the full post is already here.
+		const remembered = rememberedPost(slug);
+		if (remembered) {
+			setPost(remembered);
+			setError("");
+			setLoading(false);
+			updatePageTitle(undefined, remembered.title);
+			return;
+		}
+
 		setLoading(true);
 		fetch(`${API_URL}/api/blog/${encodeURIComponent(slug)}`)
 			.then(res => (res.ok ? res.json() : Promise.reject(res)))
 			.then(data => {
-				console.log("Fetched blog post data:", data);
 				setPost(data);
 				// Update page title with blog post title
 				updatePageTitle(undefined, data.title);
@@ -54,11 +70,16 @@ const BlogPostPage = (props: { slug?: string }) => {
 		}
 	};
 
-	if (loading) return <YakShaverSpinner />;
+	// Opened from a link: hold the page's shape while it loads, so the footer doesn't jump.
+	if (loading) {
+		return (
+			<div className="blog-post-layout" style={{ paddingTop: "6rem", minHeight: "100vh" }} aria-busy="true">
+				<YakShaverSpinner />
+			</div>
+		);
+	}
 	if (error) return <div className="container my-5 text-center text-danger">{error}</div>;
 	if (!post) return null;
-
-	console.log("BlogPostPage: Rendering post:", post.title);
 
 	return (
 		<div className="blog-post-layout" style={{ paddingTop: "6rem", minHeight: "100vh" }}>

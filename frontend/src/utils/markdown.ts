@@ -4,6 +4,9 @@ import { measureTime } from "./performance";
 // Cache for markdown conversions to avoid repeated processing
 const markdownCache = new Map<string, string>();
 
+const escapeHtml = (text: string): string =>
+	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 // Simple markdown to HTML converter with sanitization
 // This prevents XSS attacks by sanitizing HTML before rendering
 // Examples of blocked attacks:
@@ -23,7 +26,26 @@ export const markdownToHtml = (markdown: string): string => {
 			markdownCache.delete(firstKey);
 		}
 
+		// Code comes out first and goes back in last, so nothing inside it is read as Markdown or HTML.
+		// Each piece leaves a numbered marker between private-use characters, which text never contains:
+		// \uE000 around inline code and \uE001 around blocks.
+		const codeHtml: string[] = [];
+		const stash = (html: string, edge: string): string => `${edge}${codeHtml.push(html) - 1}${edge}`;
+
 		const html = markdown
+			// Fenced code blocks
+			.replace(/^```[^`\n]*\n([\s\S]*?)\n?^```[ \t]*$/gm, (_, code) =>
+				stash(`<pre><code>${escapeHtml(code)}</code></pre>`, "\uE001")
+			)
+			// Inline code: closed by the same number of backticks that opened it
+			.replace(/(^|[^`])(`+)([^`\n]|[^`\n][^\n]*?[^`\n])\2(?!`)/gm, (_, before, _ticks, code) =>
+				before + stash(`<code>${escapeHtml(code)}</code>`, "\uE000")
+			)
+			// Quotes: neighbouring "> " lines make one quote. The tags get their own lines so
+			// headings and rules in and around the quote still start a line.
+			.replace(/(?:^>.*(?:\n|$))+/gm, lines =>
+				`<blockquote>\n${lines.trimEnd().replace(/^>[ \t]?/gm, "")}\n</blockquote>\n`
+			)
 			// Handle horizontal rules first (before other transformations)
 			.replace(/^(\s*[-*_]{3,}\s*)$/gm, "<hr />")
 			// Headers
@@ -34,12 +56,18 @@ export const markdownToHtml = (markdown: string): string => {
 			.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
 			// Italic text - use non-greedy matching and ensure it doesn't cross line boundaries
 			.replace(/\*([^*\n]+)\*/g, "<em>$1</em>")
+			// The underscore forms, only around whole words, so snake_case and URLs are left alone
+			.replace(/(^|[\s("'“‘>])__([^_\n]+)__(?=$|[\s.,;:!?)"'”’<-])/gm, "$1<strong>$2</strong>")
+			.replace(/(^|[\s("'“‘>])_([^_\n]+)_(?=$|[\s.,;:!?)"'”’<-])/gm, "$1<em>$2</em>")
 			// Images
 			.replace(/!\[([^\]]*)\]\(([^)]+)\)/gim, "<img src=\"$2\" alt=\"$1\" class=\"img-fluid\" />")
 			// Links
 			.replace(/\[([^\]]*)\]\(([^)]+)\)/gim, "<a href=\"$2\">$1</a>")
+			// Quotes and code blocks bring their own spacing, so the blank lines around them go
+			.replace(/\n*(<\/?blockquote>|\uE001\d+\uE001)\n*/g, "$1")
 			// Line breaks
-			.replace(/\n/gim, "<br />");
+			.replace(/\n/gim, "<br />")
+			.replace(/([\uE000\uE001])(\d+)\1/g, (_, _edge, index) => codeHtml[Number(index)] ?? "");
 
 		// Sanitize the HTML to prevent XSS attacks
 		const sanitizedHtml = DOMPurify.sanitize(html, {
