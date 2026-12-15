@@ -1,101 +1,290 @@
-// Projects pane: search and the type filter on the left, the project list on the right.
-// Below 992px everything stacks, the filter becomes wrapping pills, and the list flows with the page.
-// The filter, tech chips and "Show all" live in _shared.scss.
+// Projects section: filter pills and search in one toolbar, a featured card, a grid of cards
+// and a compact list of the rest. The filter, tech chips and "Show all" live in _shared.scss.
 
-.projects-pane {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 1rem;
-	max-width: 68rem;
-	margin: 0 auto;
-	text-align: left;
-
-	@media (width >= 992px) {
-		grid-template-columns: 13rem minmax(0, 1fr);
-		gap: 2.5rem;
-		align-items: start;
-	}
-}
-
-.projects-sidebar {
+.projects-toolbar {
 	display: flex;
-	flex-direction: column;
+	flex-wrap: wrap;
+	align-items: center;
 	gap: 0.75rem;
-	min-width: 0;
-
-	@media (width >= 992px) {
-		gap: 1.25rem;
-	}
+	margin-bottom: 2rem;
 }
 
 .projects-search {
-	min-height: 2.75rem;
+	margin-left: auto;
+	width: 16rem;
+	height: 2.75rem;
+	padding: 0 1.25rem;
+	border: 1px solid var(--ui-border);
+	border-radius: 999px;
+	background: var(--bs-body-bg);
+	font-family: inherit;
+	font-size: 0.9375rem;
+	color: var(--bs-body-color);
 
-	@media (width >= 992px) {
-		min-height: 2.5rem;
+	&::placeholder {
+		color: var(--bs-secondary-color);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--bs-primary);
+		outline-offset: 2px;
+	}
+
+	// Phones: the search drops below the pills and takes the full width.
+	@media (width < 576px) {
+		margin-left: 0;
+		width: 100%;
 	}
 }
 
-// Results
-
+// Featured, grid, rows and the empty state stack with even spacing. No scroll box:
+// the section grows with the page.
 .projects-results {
-	min-width: 0;
-
-	// Desktop only: the list scrolls in its own box so the section stays one screen tall.
-	// The section centers in the full viewport under a fixed navbar, so leave a navbar's height
-	// of room on both sides, plus the heading. A fixed height (not max-height) keeps the pane,
-	// search box included, from jumping as a search narrows the list.
-	// Phones keep normal page scrolling (no scroll trap) and show a preview with "Show all".
-	@media (width >= 992px) {
-		height: min(40rem, calc(100vh - 2 * var(--navbar-height) - 9rem));
-		padding-right: 0.5rem;
-		overflow-y: auto;
-		scrollbar-gutter: stable;
-	}
-}
-
-.project-group + .project-group {
-	margin-top: 1.75rem;
-}
-
-.project-group-heading {
-	margin: 0 0 0.625rem;
-	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	line-height: 1.5;
-	text-transform: uppercase;
-	color: var(--bs-secondary-color);
-}
-
-.project-group-list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.75rem;
+	gap: 2rem;
 }
 
-.project-empty {
+// Featured card
+
+.project-featured {
+	display: grid;
+	grid-template-columns: 55% minmax(0, 1fr);
+	gap: 1.5rem;
 	padding: 1.5rem;
 	border: 1px solid var(--ui-border);
-	border-radius: 0.625rem;
+	border-top: 3px solid var(--bs-primary);
+	border-radius: 1rem;
 	background: var(--bs-body-bg);
-	text-align: center;
-	color: var(--bs-secondary-color);
+	transition: border-color 0.2s ease;
+
+	&:hover {
+		border-color: var(--bs-primary);
+	}
+
+	&:hover .project-featured-title {
+		color: var(--ui-accent-text);
+	}
+
+	@media (width < 576px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
-// Card
+.project-featured-image {
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	border-radius: 0.75rem;
+	object-fit: cover;
+}
+
+.project-featured-text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.75rem;
+	min-width: 0;
+}
+
+.project-featured-kicker {
+	margin: 0;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ui-accent-text);
+}
+
+.project-featured-title {
+	margin: 0;
+	font-size: 1.75rem;
+	font-weight: 800;
+	line-height: 1.2;
+	color: var(--bs-body-color);
+	transition: color 0.2s ease;
+}
+
+.project-featured-description {
+	margin: 0;
+	font-size: 1rem;
+	line-height: 1.6;
+	color: var(--bs-body-color);
+
+	p {
+		margin: 0;
+	}
+
+	p + p {
+		margin-top: 0.75rem;
+	}
+
+	&:not(.is-expanded) p {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 5;
+	}
+}
+
+.project-featured-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.875rem;
+	margin-top: auto;
+}
+
+.project-featured-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0 1.25rem;
+	border-radius: 999px;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	text-decoration: none;
+
+	&:focus-visible {
+		outline: 2px solid var(--bs-primary);
+		outline-offset: 2px;
+	}
+
+	&--primary {
+		background: var(--bs-primary);
+		color: #212529; // dark text reads on both the orange and the amber
+
+		&:hover {
+			color: #212529;
+			filter: brightness(0.95);
+		}
+	}
+
+	&--outline {
+		border: 1px solid var(--ui-border-strong);
+		color: var(--ui-accent-text);
+
+		&:hover {
+			border-color: var(--bs-primary);
+		}
+	}
+}
+
+// Grid of cards
+
+.projects-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.25rem;
+
+	@media (width >= 576px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	// A third card would sit alone on its row, so it takes the full width.
+	@media (576px <= width < 992px) {
+		> :last-child:nth-child(odd) {
+			grid-column: 1 / -1;
+		}
+	}
+
+	@media (width >= 992px) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+// Compact rows
+
+.projects-rows {
+	display: flex;
+	flex-direction: column;
+}
+
+.project-row-item {
+	border-top: 1px solid var(--ui-hairline);
+}
+
+.project-row {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	width: 100%;
+	min-height: 3.5rem;
+	padding: 0.5rem 0.75rem;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	text-align: left;
+	color: var(--bs-body-color);
+	cursor: pointer;
+
+	&:hover .project-row-name {
+		color: var(--ui-accent-text);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--bs-primary);
+		outline-offset: 2px;
+	}
+}
+
+.project-row-name {
+	font-size: 1rem;
+	font-weight: 700;
+	transition: color 0.2s ease;
+}
+
+.project-row-meta {
+	flex: 1;
+	min-width: 0;
+	font-size: 0.875rem;
+	color: var(--bs-secondary-color);
+
+	@media (width < 576px) {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+}
+
+.project-row-chevron {
+	display: inline-flex;
+	flex: none;
+	font-size: 0.75rem;
+	color: var(--bs-secondary-color);
+	transition: transform 0.2s ease;
+
+	[aria-expanded="true"] > & {
+		transform: rotate(180deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+}
+
+.project-row-details {
+	padding: 0 0 1rem;
+}
+
+// Card (grid cards and the card inside an open row)
 
 .project-card {
 	display: flex;
 	flex-direction: column;
-	gap: 0.625rem;
-	padding: 0.875rem 1rem;
+	gap: 0.75rem;
+	height: 100%;
+	padding: 1.25rem;
 	border: 1px solid var(--ui-border);
-	border-radius: 0.625rem;
+	border-radius: 0.75rem;
 	background: var(--bs-body-bg);
+	transition: border-color 0.2s ease;
 
-	@media (width >= 992px) {
-		padding: 1rem 1.25rem;
+	&:hover {
+		border-color: var(--bs-primary);
+	}
+
+	&:hover .project-title {
+		color: var(--ui-accent-text);
 	}
 }
 
@@ -107,12 +296,22 @@
 	gap: 0.25rem 1rem;
 }
 
+.project-type {
+	margin: 0 0 0.125rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--bs-secondary-color);
+}
+
 .project-card .project-title {
 	margin: 0;
-	font-size: 1.0625rem;
-	font-weight: 600;
+	font-size: 1.125rem;
+	font-weight: 700;
 	line-height: 1.35;
-	color: var(--bs-heading-color);
+	color: var(--bs-body-color);
+	transition: color 0.2s ease;
 }
 
 .project-meta {
@@ -188,10 +387,6 @@
 	overflow: hidden;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 3;
-
-	@media (width >= 992px) {
-		-webkit-line-clamp: 2;
-	}
 }
 
 .project-tech-heading {
@@ -209,6 +404,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.5rem 0.75rem;
+	margin-top: auto;
 }
 
 .project-toggle {
@@ -220,6 +416,7 @@
 	padding: 0 0.125rem;
 	border: 0;
 	background: none;
+	font-family: inherit;
 	font-size: 0.875rem;
 	font-weight: 600;
 	color: var(--ui-accent-text);
@@ -232,10 +429,6 @@
 		border-radius: 0.25rem;
 		outline: 2px solid var(--ui-accent-text);
 		outline-offset: 2px;
-	}
-
-	@media (width >= 992px) {
-		min-height: 2rem;
 	}
 }
 
@@ -251,4 +444,13 @@
 	@media (prefers-reduced-motion: reduce) {
 		transition: none;
 	}
+}
+
+.project-empty {
+	padding: 1.5rem;
+	border: 1px solid var(--ui-border);
+	border-radius: 0.75rem;
+	background: var(--bs-body-bg);
+	text-align: center;
+	color: var(--bs-secondary-color);
 }
