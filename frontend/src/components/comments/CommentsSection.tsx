@@ -349,87 +349,85 @@ export const CommentsSection = ({ blogSlug }: CommentsSectionProps) => {
 		[fetchComments]
 	);
 
-	if (loading)
-		return (
-			<div className="text-center py-4">
-				<LoadingSpinner />
-			</div>
-		);
+	const isEmpty = !loadingComments && !error && comments.length === 0;
+	const canComment = user || signInAvailable;
+	const promptText = [
+		isEmpty && (canComment ? "No comments yet. Be the first." : "No comments yet."),
+		!isEmpty && !user && signInAvailable && "Sign in to leave a comment.",
+		!canComment && "Sign-in isn't available on this copy of the site, so comments are read-only.",
+	]
+		.filter(Boolean)
+		.join(" ");
 
 	return (
-		<div className="comments-section">
-			<div className="comments-header">
-				<div className="d-flex justify-content-between align-items-center">
-					<div className="d-flex align-items-center gap-3">
-						<h3 className="comments-title">Comments</h3>
-						{isPolling && (
-							<span className="text-muted small">
-								<i className="fas fa-sync-alt fa-spin me-1"></i>
-								Live
-							</span>
-						)}
-					</div>
-					<div className="comments-sorting">
-						<select
-							className="form-select form-select-sm"
-							value={sortBy}
-							onChange={e => setSortBy((e.target as HTMLSelectElement).value as "newest" | "oldest" | "most-voted")}
-						>
-							<option value="newest">Newest</option>
-							<option value="oldest">Oldest</option>
-							<option value="most-voted">Most Voted</option>
-						</select>
-					</div>
-				</div>
-			</div>
+		<section className="post-section comments-section" aria-label="Comments">
+			<header className="comments-head">
+				<h2 id="comments" className="post-section-title" tabIndex={-1}>
+					Comments
+				</h2>
+				{comments.length >= 2 && (
+					<select
+						className="form-select form-select-sm comments-sort"
+						aria-label="Sort comments"
+						value={sortBy}
+						onChange={e => setSortBy((e.target as HTMLSelectElement).value as "newest" | "oldest" | "most-voted")}
+					>
+						<option value="newest">Newest</option>
+						<option value="oldest">Oldest</option>
+						<option value="most-voted">Most Voted</option>
+					</select>
+				)}
+				{isPolling && (
+					<span className="text-muted small">
+						<i className="fas fa-sync-alt fa-spin me-1" aria-hidden="true"></i>
+						Live
+					</span>
+				)}
+			</header>
 
-			{!user ? (
-				<div className="login-prompt">
-					{signInAvailable ? (
-						<>
-							<p className="text-muted mb-3">Please log in to leave a comment</p>
-							<LoginButton />
-						</>
-					) : (
-						<p className="text-muted mb-0">Sign-in isn&apos;t available on this copy of the site, so comments are read-only.</p>
-					)}
-				</div>
-			) : (
-				<div className="comment-form-wrapper">
-					{!showCommentForm ? (
-						<div className="post-comment-prompt">
-							<button className="btn btn-primary" onClick={() => setShowCommentForm(true)}>
-								Post Comment
-							</button>
-						</div>
-					) : (
-						<CommentForm onSubmit={addComment} onCancel={() => setShowCommentForm(false)} />
-					)}
-				</div>
-			)}
-
-			<div className={`comments-list-wrapper ${newCommentsFetched ? "new-comments-flash" : ""}`}>
-				{loadingComments ? (
+			<div className="comments-main">
+				{loading ? (
 					<div className="loading-comments">
 						<LoadingSpinner />
-						<p className="text-muted mt-2">Loading comments...</p>
 					</div>
-				) : error ? (
-					<div className="comments-error text-danger">{error}</div>
 				) : (
-					<CommentList
-						comments={sortedComments}
-						onUpdate={updateComment}
-						onDelete={deleteComment}
-						onVote={voteComment}
-						onAddComment={addComment}
-						currentUserId={user?.uid}
-						hasMore={hasMore}
-						onLoadMore={loadMoreComments}
-						loading={loadingMore}
-					/>
+					<>
+						<div className="comments-prompt">
+							{!showCommentForm && <p className="comments-prompt-text">{promptText}</p>}
+							{!user && signInAvailable && <LoginButton />}
+							{user && !showCommentForm && (
+								<button type="button" className="post-pill" onClick={() => setShowCommentForm(true)}>
+									Post Comment
+								</button>
+							)}
+						</div>
+						{user && showCommentForm && <CommentForm onSubmit={addComment} onCancel={() => setShowCommentForm(false)} />}
+
+						<div className={`comments-list-wrapper ${newCommentsFetched ? "new-comments-flash" : ""}`}>
+							{loadingComments ? (
+								<div className="loading-comments">
+									<LoadingSpinner />
+									<p className="text-muted mt-2">Loading comments...</p>
+								</div>
+							) : error ? (
+								<p className="comments-error text-danger">{error}</p>
+							) : (
+								<CommentList
+									comments={sortedComments}
+									onUpdate={updateComment}
+									onDelete={deleteComment}
+									onVote={voteComment}
+									onAddComment={addComment}
+									currentUserId={user?.uid}
+									hasMore={hasMore}
+									onLoadMore={loadMoreComments}
+									loading={loadingMore}
+								/>
+							)}
+						</div>
+					</>
 				)}
 			</div>
-		</div>
+		</section>
 	);
 };

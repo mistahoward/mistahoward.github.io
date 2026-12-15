@@ -1,3 +1,4 @@
+import { LuGithub } from "react-icons/lu";
 import { useAuth } from "../../contexts/AuthContext";
 
 export const LoginButton = () => {
@@ -12,8 +13,8 @@ export const LoginButton = () => {
 	};
 
 	return (
-		<button onClick={handleLogin} className="btn btn-primary d-flex align-items-center gap-2 mx-auto">
-			<i className="fab fa-github"></i>
+		<button type="button" onClick={handleLogin} className="post-pill">
+			<LuGithub aria-hidden="true" />
 			Sign in with GitHub
 		</button>
 	);

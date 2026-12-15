@@ -39,7 +39,7 @@ export const CommentList = ({
 			},
 			{
 				threshold: 0.1,
-				root: document.querySelector(".comment-list-container"), // Use the scroll container as root
+				root: null, // The list no longer scrolls in its own box, so the viewport is the root.
 			}
 		);
 
@@ -55,11 +55,8 @@ export const CommentList = ({
 	}, [hasMore, loading, onLoadMore, page]);
 
 	if (comments.length === 0) {
-		return (
-			<div className="text-center py-4 text-muted">
-				<p>No comments yet. Be the first to comment!</p>
-			</div>
-		);
+		// The empty message lives in CommentsSection, so it's never shown twice.
+		return null;
 	}
 
 	return (

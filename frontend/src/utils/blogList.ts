@@ -1,12 +1,8 @@
 import { BlogPost } from "../types/blog-editor.types";
 import { FilterOption } from "../components/shared/FilterGroup";
-import { parseDate } from "./ui";
+import { parseDate, toIsoTimestamp } from "./ui";
 
 // Pure helpers for the public Blog section's list, so they stay easy to test.
-
-// D1 timestamps ("2026-10-23 08:11:46") need a "T" first, same as formatMonthYear in ui.ts,
-// because Safari can't parse the space form.
-const toIsoTimestamp = (text: string): string => text.replace(/^(\d{4}-\d{2}-\d{2}) /, "$1T");
 
 // Milliseconds of publishedAt, falling back to createdAt. 0 when there's nothing usable.
 export const postTime = (post: BlogPost): number => {
@@ -69,6 +65,20 @@ export const topicOptions = (posts: BlogPost[]): FilterOption[] => {
 			.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { sensitivity: "base" }))
 			.slice(0, MAX_TOPICS),
 	];
+};
+
+// The posts to offer after the current one: the next OLDER ones, newest first. When there are
+// fewer than `count` of those (the current post is among the newest), the gap fills with NEWER
+// posts, closest first. The current post never appears. Published posts only.
+export const keepReading = (posts: BlogPost[], currentId: number, count = 2): BlogPost[] => {
+	const published = posts.filter(post => post.published);
+	const newestFirst = [...published].sort((a, b) => postTime(b) - postTime(a) || b.id - a.id);
+	const index = newestFirst.findIndex(post => post.id === currentId);
+	if (index === -1) return [];
+	const older = newestFirst.slice(index + 1);
+	if (older.length >= count) return older.slice(0, count);
+	const closerNewerFirst = newestFirst.slice(0, index).reverse();
+	return [...older, ...closerNewerFirst].slice(0, count);
 };
 
 // Two digits at least: 5 -> "05", 12 -> "12".

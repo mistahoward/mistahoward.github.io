@@ -14,6 +14,8 @@
 .blog-excerpt,
 .blog-post-body,
 .blog-post-body *,
+.post-title,
+.post-lede,
 .comment-form textarea,
 .comment-form input,
 .markdown-editor textarea,
@@ -54,8 +56,14 @@ html {
 	}
 }
 
-html, body {
+// html keeps hidden, but body uses clip: overflow-x: hidden would make body a scroll
+// container, and position: sticky (the blog post's rail) doesn't work inside one.
+html {
 	overflow-x: hidden;
+}
+
+body {
+	overflow-x: clip;
 }
 
 html, body, main, .custom-navbar {

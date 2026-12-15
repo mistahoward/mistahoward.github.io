@@ -29,12 +29,23 @@ export const formatDate = (dateString: string): string => {
 	return parseDate(dateString).toLocaleDateString();
 };
 
-// "Jun 2025". D1 timestamps ("2026-10-23 08:11:46") get a "T" first, since Safari can't parse the space.
+// D1 timestamps ("2026-10-23 08:11:46") get a "T" first, since Safari can't parse the space.
+export const toIsoTimestamp = (text: string): string => text.replace(/^(\d{4}-\d{2}-\d{2}) /, "$1T");
+
+// "Jun 2025".
 export const formatMonthYear = (dateString?: string): string => {
 	if (!dateString) return "";
-	const date = parseDate(dateString.replace(/^(\d{4}-\d{2}-\d{2}) /, "$1T"));
+	const date = parseDate(toIsoTimestamp(dateString));
 	if (isNaN(date.getTime())) return dateString;
 	return date.toLocaleString("default", { month: "short", year: "numeric" });
+};
+
+// "December 14, 2026". The text is returned unchanged if it isn't a date.
+export const formatLongDate = (dateString?: string): string => {
+	if (!dateString) return "";
+	const date = parseDate(toIsoTimestamp(dateString));
+	if (isNaN(date.getTime())) return dateString;
+	return date.toLocaleString("default", { month: "long", day: "numeric", year: "numeric" });
 };
 
 export const formatDateTime = (dateString: string): string => {
