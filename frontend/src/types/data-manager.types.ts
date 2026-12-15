@@ -7,6 +7,7 @@ export interface Project {
 	githubUrl: string;
 	liveUrl?: string;
 	imageUrl?: string;
+	highlights?: string | null;
 	nugetPackageId?: string;
 	createdAt: string;
 	updatedAt: string;
@@ -116,6 +117,7 @@ export type ProjectFormState = {
 	githubUrl: string;
 	liveUrl: string;
 	imageUrl: string;
+	highlights: string;
 	nugetPackageId: string;
 };
 

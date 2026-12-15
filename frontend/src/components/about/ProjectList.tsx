@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "preact/hooks";
 import { fetchItems } from "../../utils/crud";
 import { Project } from "../../types/data-manager.types";
 import { LoadingSpinner } from "../../utils/ui";
+import { parseHighlights } from "../../utils/highlights";
 import { holdScroll } from "../../utils/holdScroll";
 import { splitTechnologies, techLabel } from "../../utils/technologies";
 import { useAnnouncement } from "../../utils/useAnnouncement";
@@ -91,11 +92,11 @@ export const ProjectList = () => {
 		[matches, selectedType]
 	);
 
-	// The featured card is the newest project that has an image, or the newest of all when none
-	// does, so the section always has a lead. Search results only feature one with an image.
+	// The featured card is the newest project with an image or highlights to show, or the newest of
+	// all when none has either, so the section always has a lead. Search results never fall back.
 	const featured = useMemo(() => {
-		const withImage = ordered.filter(project => project.imageUrl);
-		return newest(withImage.length || query ? withImage : ordered);
+		const showable = ordered.filter(project => project.imageUrl || parseHighlights(project.highlights).length > 0);
+		return newest(showable.length || query ? showable : ordered);
 	}, [ordered, query]);
 
 	const rest = useMemo(() => (featured ? ordered.filter(project => project.id !== featured.id) : ordered), [ordered, featured]);
