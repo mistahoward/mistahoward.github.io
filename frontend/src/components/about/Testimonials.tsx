@@ -15,7 +15,8 @@ const relationshipLabel = (relationship?: string) =>
 		.replace(/\s*->\s*/g, " → ")
 		.trim();
 
-const initials = (name: string) =>
+// Shared with HeroProof, which shows the newest testimonials' initials.
+export const initials = (name: string) =>
 	name
 		.split(/\s+/)
 		.filter(word => /^[A-Za-z]/.test(word))
@@ -23,7 +24,7 @@ const initials = (name: string) =>
 		.map(word => word[0].toUpperCase())
 		.join("");
 
-const timestamp = (value: string) => new Date(value.replace(/^(\d{4}-\d{2}-\d{2}) /, "$1T")).getTime() || 0;
+export const timestamp = (value: string) => new Date(value.replace(/^(\d{4}-\d{2}-\d{2}) /, "$1T")).getTime() || 0;
 
 // A band at the bottom of the About section, so testimonials are on the page instead of behind a tab.
 export const Testimonials = () => {
@@ -60,7 +61,7 @@ export const Testimonials = () => {
 	const shown = expanded ? newestFirst : newestFirst.slice(0, PREVIEW);
 
 	return (
-		<section ref={sectionRef} className="testimonials" aria-labelledby="testimonials-heading">
+		<section ref={sectionRef} id="testimonials" className="testimonials" aria-labelledby="testimonials-heading">
 			<h3 id="testimonials-heading" className="testimonials-heading">
 				What coworkers say
 			</h3>

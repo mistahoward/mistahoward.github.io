@@ -1,0 +1,113 @@
+import { test, expect, Page } from "@playwright/test";
+
+// The desktop nav and footer carry their own links with the same names as the hero's
+// icon links, so every locator here is scoped to the #home section.
+const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
+const MOBILE_VIEWPORT = { width: 375, height: 667 };
+
+// Two testimonials with dates the hero can sort: Ada's is the newest, so her
+// initials lead the proof line's avatars.
+const TESTIMONIALS = [
+	{
+		id: 1,
+		clientName: "Ada Lovelace",
+		clientTitle: "Engineer",
+		clientCompany: "Analytical Engines",
+		content: "Writes front ends that feel effortless.",
+		rating: 5,
+		createdAt: "2026-01-02 10:00:00",
+		relationship: "Peer",
+		status: "approved",
+	},
+	{
+		id: 2,
+		clientName: "Grace Hopper",
+		clientTitle: "Engineer",
+		clientCompany: "Compilers Inc",
+		content: "Leads with clarity and patience.",
+		rating: 5,
+		createdAt: "2026-01-01 10:00:00",
+		relationship: "Direct Report",
+		status: "approved",
+	},
+];
+
+const mockTestimonials = async (page: Page) => {
+	await page.route("**/api/testimonials", route =>
+		route.fulfill({
+			status: 200,
+			contentType: "application/json",
+			body: JSON.stringify(TESTIMONIALS),
+		})
+	);
+};
+
+test.describe("Hero", () => {
+	test("shows the headline", async ({ page }) => {
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		await expect(page.locator("#home").getByRole("heading", { level: 1, name: "Hey, I'm Jay." })).toBeVisible();
+	});
+
+	test("'See my work' routes to /projects", async ({ page }) => {
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		await page.locator("#home").getByRole("button", { name: "See my work" }).click();
+		await expect(page).toHaveURL(new RegExp(`/projects$`));
+	});
+
+	test("the proof line has GitHub, LinkedIn, Email and Resume links", async ({ page }) => {
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const home = page.locator("#home");
+
+		const github = home.getByRole("link", { name: "GitHub", exact: true });
+		await expect(github).toHaveAttribute("href", "https://github.com/mistahoward");
+		await expect(github).toHaveAttribute("target", "_blank");
+		await expect(github).toHaveAttribute("rel", "noopener noreferrer");
+
+		const linkedin = home.getByRole("link", { name: "LinkedIn", exact: true });
+		await expect(linkedin).toHaveAttribute("href", "https://linkedin.com/in/jalexhoward");
+		await expect(linkedin).toHaveAttribute("target", "_blank");
+		await expect(linkedin).toHaveAttribute("rel", "noopener noreferrer");
+
+		const email = home.getByRole("link", { name: "Email", exact: true });
+		await expect(email).toHaveAttribute("href", "mailto:me@jayhoward.dev");
+
+		const resume = home.getByRole("link", { name: "Resume (PDF)", exact: true });
+		await expect(resume).toHaveAttribute("href", "/resume.pdf");
+		await expect(resume).toHaveAttribute("download", "Jay-Howard-Resume.pdf");
+	});
+
+	test("on phones the two buttons stack and share the same full width", async ({ page }) => {
+		await page.setViewportSize(MOBILE_VIEWPORT);
+		await page.goto("/");
+
+		const home = page.locator("#home");
+		const seeWork = await home.getByRole("button", { name: "See my work" }).boundingBox();
+		const getInTouch = await home.getByRole("link", { name: "Get in touch" }).boundingBox();
+
+		expect(seeWork).not.toBeNull();
+		expect(getInTouch).not.toBeNull();
+		// Stacked: "See my work" sits above "Get in touch"...
+		expect(seeWork!.y).toBeLessThan(getInTouch!.y);
+		// ...and both fill the same width.
+		expect(Math.round(seeWork!.width)).toBe(Math.round(getInTouch!.width));
+	});
+
+	test("the proof line vouches with real testimonials", async ({ page }) => {
+		await mockTestimonials(page);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const vouched = page.locator("#home").getByRole("link", { name: "Vouched for by 2 coworkers" });
+		await expect(vouched).toBeVisible();
+		await expect(vouched).toHaveAttribute("href", "#testimonials");
+
+		// The avatars are decorative; the newest clientName (Ada Lovelace) leads.
+		await expect(page.locator("#home .hero-proof-avatar").first()).toHaveText("AL");
+	});
+});
