@@ -98,6 +98,22 @@ test.describe("Hero", () => {
 		expect(Math.round(seeWork!.width)).toBe(Math.round(getInTouch!.width));
 	});
 
+	test("on phones the portrait sits beside the headline", async ({ page }) => {
+		for (const width of [320, 375, 430]) {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto("/");
+
+			const title = (await page.locator("#home .home-title").boundingBox())!;
+			const portrait = (await page.locator("#home .hero-portrait").boundingBox())!;
+			// Side by side, without overlapping or leaving the screen...
+			expect(portrait.x).toBeGreaterThanOrEqual(title.x + title.width);
+			expect(portrait.x + portrait.width).toBeLessThanOrEqual(width);
+			// ...and level with each other.
+			const middle = title.y + title.height / 2;
+			expect(Math.abs(middle - (portrait.y + portrait.height / 2))).toBeLessThan(4);
+		}
+	});
+
 	test("the proof line vouches with real testimonials", async ({ page }) => {
 		await mockTestimonials(page);
 		await page.setViewportSize(DESKTOP_VIEWPORT);
@@ -120,6 +136,20 @@ test.describe("Hero", () => {
 			expect(portrait).not.toBeNull();
 			expect(Math.round(portrait!.width)).toBe(Math.round(portrait!.height));
 		}
+	});
+
+	test("each page load starts on the next quote", async ({ page }) => {
+		await mockTestimonials(page);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const active = page.locator("#home .home-quote-item.is-active");
+		await expect(active).toContainText("Ada Lovelace");
+		await page.reload();
+		await expect(active).toContainText("Grace Hopper");
+		// Past the last one, it wraps back to the first.
+		await page.reload();
+		await expect(active).toContainText("Ada Lovelace");
 	});
 
 	test("the quote card rotates through the testimonials and can be paused", async ({ page }) => {

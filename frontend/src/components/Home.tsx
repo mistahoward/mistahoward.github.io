@@ -55,7 +55,7 @@ export const Home = () => {
 				</div>
 				<div className="home-visual">
 					<Hero />
-					<HeroQuote testimonials={newestFirst} />
+					{newestFirst.length > 0 && <HeroQuote testimonials={newestFirst} />}
 				</div>
 			</div>
 		</section>
