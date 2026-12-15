@@ -1,6 +1,6 @@
 // Home hero: a left-aligned two-column layout. The copy column holds the chip, headline,
 // lede, buttons and the proof line; the visual column holds the portrait and the floating
-// quote card. On phones the portrait moves above the copy (CSS order, not duplicate markup)
+// quote card. On phones the portrait sits beside the headline (CSS grid, not duplicate markup)
 // and the quote card hides.
 
 .home {
@@ -376,32 +376,53 @@
 // Phones
 
 @media (width <= 575px) {
-	// The portrait moves above the copy; only the column order changes.
+	// The headline and the portrait share a row, and everything else spans both columns.
+	// .home-copy steps aside (display: contents) so its children join the grid.
+	.home-inner {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 1.5rem 0.75rem;
+		padding: calc(var(--navbar-height, 4.25rem) + 1.5rem) 1.25rem 3.5rem;
+	}
+
+	.home-copy {
+		display: contents;
+
+		> * {
+			grid-column: 1 / -1;
+		}
+
+		> .home-title {
+			grid-column: 1;
+		}
+	}
+
+	.home-chip {
+		justify-self: start;
+	}
+
+	.home-title {
+		font-size: clamp(2.25rem, 12vw, 3.5rem);
+	}
+
 	.home-visual {
-		order: -1;
-		justify-content: flex-start;
+		grid-row: 2;
+		grid-column: 2;
 		padding-bottom: 0;
 	}
 
 	// Just enough room for the blob around the small portrait.
 	.hero {
-		padding: 1rem;
-	}
-
-	.home-inner {
-		gap: 1.5rem;
-		padding: calc(var(--navbar-height, 4.25rem) + 1.5rem) 1.25rem 3.5rem;
+		padding: 0.875rem;
 	}
 
 	.hero-portrait {
-		width: 6rem;
-		height: 6rem;
-		max-height: 6rem;
+		width: clamp(7rem, 34vw, 10rem);
+		height: clamp(7rem, 34vw, 10rem);
 	}
 
-	// Buttons stack and each fills the copy column's width.
+	// Buttons stack and each fills the full width.
 	.home-actions {
-		align-self: stretch;
 		flex-direction: column;
 	}
 
