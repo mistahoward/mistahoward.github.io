@@ -46,10 +46,10 @@ These are the fields on the admin form's "Add New Project", and how a card shows
 | **GitHub URL** | Adds a GitHub button and a stars badge. Leave it blank for a private repo, which hides both. The column is `NOT NULL`, and the form sends an empty string. |
 | **Live URL** | Adds a "Live demo" link. |
 | **Technologies** | Comma-separated. Each entry is either a key from `iconMap` (`SiReact`, `FaPython`) or a label from `iconNameToLabel` (`React`, `Claude Code`), and either way it gets that icon. Case and spaces don't matter for a label. Anything else shows as plain text with no icon. A closed card shows the first 3 (5 on the featured card), then "+N". |
-| **Image URL** | Optional. The newest project with an image becomes the large featured card at the top, with the image cropped to fill. On any other project the image shows only once the card is open. With no images at all, there is no featured card. |
+| **Image URL** | Optional, and has to be a full URL. The newest project with an image becomes the large featured card at the top, with the image cropped to fill. When nothing in the current filter has an image, the newest project is featured anyway, with a panel of its technology icons where the image would be, which suits work that can't be shown. Search results only feature a project with an image. On any other project the image shows only once the card is open. |
 | **NuGet Package ID** | Adds the package's version and download badges. |
 
-- **Layout:** the featured card, then 3 cards, then compact rows that open into the full card. 3 rows show until "Show all N projects" is pressed.
+- **Layout:** the featured card, then 3 cards, then compact rows that open into the full card. An opened card takes the full width of the section, at the start of its row. 3 rows show until "Show all N projects" is pressed.
 - **Order:** newest first by `created_at` within each type (`routes/public.ts`), with no manual ordering. To put a card ahead of the others of its type, create it last.
 - **Search** matches the name, the description and the technologies, by key or label.
 - **Experience entries** take Technologies the same way.

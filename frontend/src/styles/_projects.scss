@@ -55,6 +55,7 @@
 	border-top: 3px solid var(--bs-primary);
 	border-radius: 1rem;
 	background: var(--bs-body-bg);
+	scroll-margin-top: calc(var(--navbar-height, 4.25rem) + 1rem);
 	transition: border-color 0.2s ease;
 
 	&:hover {
@@ -75,6 +76,40 @@
 	aspect-ratio: 16 / 10;
 	border-radius: 0.75rem;
 	object-fit: cover;
+}
+
+// Stands in for the image until the project has one.
+.project-featured-panel {
+	display: grid;
+	grid-template-columns: repeat(3, auto);
+	place-content: center;
+	gap: 1.25rem;
+	min-height: 12rem;
+	padding: 1.5rem;
+	border-radius: 0.75rem;
+	background: color-mix(in srgb, var(--bs-primary-bg-subtle) 40%, var(--bs-body-bg));
+}
+
+.project-featured-panel-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 4.5rem;
+	height: 4.5rem;
+	border: 1px solid var(--bs-primary-bg-subtle);
+	border-radius: 1rem;
+	background: var(--bs-body-bg);
+	color: var(--bs-primary-text-emphasis);
+
+	@media (width >= 992px) {
+		width: 6rem;
+		height: 6rem;
+
+		svg {
+			width: 2.75rem;
+			height: 2.75rem;
+		}
+	}
 }
 
 .project-featured-text {
@@ -169,24 +204,48 @@
 
 // Grid of cards
 
+// Flex, so an opened card can take a whole row and the closed ones share the space that's left,
+// rather than stretching to match its height.
 .projects-grid {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	--per-row: 1;
+
+	display: flex;
+	flex-wrap: wrap;
 	gap: 1.25rem;
 
-	@media (width >= 576px) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	> .project-card {
+		// A little under an even share, so rounding never pushes a card onto the next row.
+		flex: 1 1 calc(100% / var(--per-row) - 1.25rem);
+		min-width: 0;
+		height: auto;
 	}
 
-	// A third card would sit alone on its row, so it takes the full width.
+	> .is-expanded {
+		flex-basis: 100%;
+	}
+
+	// On two-up screens a lone third card grows to fill its row.
 	@media (576px <= width < 992px) {
-		> :last-child:nth-child(odd) {
-			grid-column: 1 / -1;
+		--per-row: 2;
+
+		// An opened card goes to the start of its row, so its top stays where it was clicked.
+		> .is-expanded:nth-child(-n + 2),
+		> .is-expanded ~ .is-expanded {
+			order: -1;
 		}
 	}
 
 	@media (width >= 992px) {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		--per-row: 3;
+
+		> .is-expanded {
+			order: -1;
+		}
+
+		// With nothing open, one or two search results keep their usual width.
+		&:not(:has(> .is-expanded)) > .project-card {
+			max-width: calc((100% - 2.5rem) / 3);
+		}
 	}
 }
 
@@ -274,6 +333,7 @@
 	border: 1px solid var(--ui-border);
 	border-radius: 0.75rem;
 	background: var(--bs-body-bg);
+	scroll-margin-top: calc(var(--navbar-height, 4.25rem) + 1rem);
 	transition: border-color 0.2s ease;
 
 	&:hover {
@@ -351,6 +411,21 @@
 
 	&:empty {
 		display: none;
+	}
+}
+
+// An opened card is as wide as the section, so the technologies sit beside the text and keep
+// its lines a readable length.
+@media (width >= 992px) {
+	.project-card.is-expanded .project-card-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 18rem;
+		align-items: start;
+		gap: 1rem 2.5rem;
+	}
+
+	.project-card.is-expanded .project-image {
+		grid-column: 1 / -1;
 	}
 }
 

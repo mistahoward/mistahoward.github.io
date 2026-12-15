@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "preact/hooks";
 import { fetchItems } from "../../utils/crud";
 import { Project } from "../../types/data-manager.types";
 import { LoadingSpinner } from "../../utils/ui";
+import { holdScroll } from "../../utils/holdScroll";
 import { splitTechnologies, techLabel } from "../../utils/technologies";
 import { useAnnouncement } from "../../utils/useAnnouncement";
 import { FilterGroup } from "../shared/FilterGroup";
@@ -34,6 +35,10 @@ const matchesSearch = (project: Project, query: string) => {
 	const techs = splitTechnologies(project.technologies);
 	return [project.name, project.description ?? "", ...techs, ...techs.map(techLabel)].some(field => field.toLowerCase().includes(query));
 };
+
+// createdAt is "YYYY-MM-DD...", so a plain string compare picks the newest without touching Date.
+const newest = (projects: Project[]) =>
+	projects.reduce<Project | undefined>((best, project) => (best && best.createdAt >= project.createdAt ? best : project), undefined);
 
 const describeResults = (count: number, type: string, query: string) => {
 	const typeWord = type === "all" ? "" : `${type} `;
@@ -86,15 +91,12 @@ export const ProjectList = () => {
 		[matches, selectedType]
 	);
 
-	// The featured card is the newest project that has an image. createdAt is "YYYY-MM-DD...",
-	// so a plain string compare picks the newest without touching Date.
-	const featured = useMemo(
-		() =>
-			ordered
-				.filter(project => project.imageUrl)
-				.reduce<Project | undefined>((best, project) => (best && best.createdAt >= project.createdAt ? best : project), undefined),
-		[ordered]
-	);
+	// The featured card is the newest project that has an image, or the newest of all when none
+	// does, so the section always has a lead. Search results only feature one with an image.
+	const featured = useMemo(() => {
+		const withImage = ordered.filter(project => project.imageUrl);
+		return newest(withImage.length || query ? withImage : ordered);
+	}, [ordered, query]);
 
 	const rest = useMemo(() => (featured ? ordered.filter(project => project.id !== featured.id) : ordered), [ordered, featured]);
 	const gridProjects = rest.slice(0, GRID_COUNT);
@@ -118,6 +120,7 @@ export const ProjectList = () => {
 	};
 
 	const toggleExpanded = (id: number) => {
+		holdScroll();
 		setExpandedIds(prev => {
 			const next = new Set(prev);
 			if (next.has(id)) next.delete(id);

@@ -114,6 +114,22 @@ test.describe("Hero", () => {
 		}
 	});
 
+	test("between phone and desktop the portrait stays beside the copy", async ({ page }) => {
+		for (const width of [576, 690, 767, 768, 900, 991, 992, 1039]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto("/");
+
+			const title = (await page.locator("#home .home-title").boundingBox())!;
+			const portrait = (await page.locator("#home .hero-portrait").boundingBox())!;
+			expect(portrait.x, `at ${width}px`).toBeGreaterThanOrEqual(title.x + title.width);
+			expect(portrait.x + portrait.width, `at ${width}px`).toBeLessThanOrEqual(width);
+			// The headline is level with some part of the portrait, not above or below it.
+			const middle = title.y + title.height / 2;
+			expect(middle, `at ${width}px`).toBeGreaterThan(portrait.y);
+			expect(middle, `at ${width}px`).toBeLessThan(portrait.y + portrait.height);
+		}
+	});
+
 	test("the proof line vouches with real testimonials", async ({ page }) => {
 		await mockTestimonials(page);
 		await page.setViewportSize(DESKTOP_VIEWPORT);

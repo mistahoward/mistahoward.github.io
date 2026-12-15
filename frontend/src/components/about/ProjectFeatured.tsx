@@ -1,31 +1,52 @@
 import { useRef, useState } from "preact/hooks";
 import { FaChevronDown } from "react-icons/fa";
 import { Project } from "../../types/data-manager.types";
-import { splitTechnologies } from "../../utils/technologies";
+import { holdScroll } from "../../utils/holdScroll";
+import { renderIcon } from "../../utils/iconMap";
+import { splitTechnologies, techIconName } from "../../utils/technologies";
+import { useReturnOnCollapse } from "../../utils/useReturnOnCollapse";
 import { TechChips } from "../shared/TechChips";
 import { ProjectBadges } from "./ProjectBadges";
 import { splitParagraphs, typeLabel, useIsClamped } from "./ProjectCard";
 
 const PREVIEW_TECH_COUNT = 5;
+const PANEL_ICON_COUNT = 6;
 
 interface ProjectFeaturedProps {
 	project: Project;
 }
 
 // The one project that leads the section: its image next to the pitch, links and badges.
+// Without an image, a panel of its technology icons fills that side.
 export const ProjectFeatured = ({ project }: ProjectFeaturedProps) => {
 	const [expanded, setExpanded] = useState(false);
+	const cardRef = useRef<HTMLElement>(null);
 	const summaryRef = useRef<HTMLParagraphElement>(null);
+	useReturnOnCollapse(cardRef, expanded);
 	const clamped = useIsClamped(summaryRef, !expanded);
 	const techs = splitTechnologies(project.technologies);
 	const previewTechs = techs.slice(0, PREVIEW_TECH_COUNT);
 	const hiddenTechCount = techs.length - previewTechs.length;
 	const paragraphs = splitParagraphs(project.description);
+	const panelIcons = techs
+		.map(tech => renderIcon(techIconName(tech), 32, ""))
+		.filter(Boolean)
+		.slice(0, PANEL_ICON_COUNT);
 	const hasMore = expanded || clamped || paragraphs.length > 1 || hiddenTechCount > 0;
 
 	return (
-		<article className="project-featured" aria-labelledby="project-featured-title">
-			<img src={project.imageUrl} alt="" loading="lazy" className="project-featured-image" />
+		<article ref={cardRef} className="project-featured" aria-labelledby="project-featured-title">
+			{project.imageUrl ? (
+				<img src={project.imageUrl} alt="" loading="lazy" className="project-featured-image" />
+			) : (
+				<div className="project-featured-panel" aria-hidden="true">
+					{panelIcons.map((icon, index) => (
+						<span key={index} className="project-featured-panel-icon">
+							{icon}
+						</span>
+					))}
+				</div>
+			)}
 			<div className="project-featured-text">
 				<p className="project-featured-kicker">
 					Featured · {typeLabel(project.projectType)}
@@ -51,7 +72,10 @@ export const ProjectFeatured = ({ project }: ProjectFeaturedProps) => {
 						className="project-toggle"
 						aria-expanded={expanded}
 						aria-controls="project-featured-details"
-						onClick={() => setExpanded(!expanded)}
+						onClick={() => {
+							holdScroll();
+							setExpanded(!expanded);
+						}}
 					>
 						{expanded ? "Show less" : "Read more"}
 						<span className="visually-hidden"> about {project.name}</span>
