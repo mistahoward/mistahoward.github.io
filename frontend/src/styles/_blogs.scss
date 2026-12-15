@@ -1,0 +1,391 @@
+// Blog section: a numbered post list on phones, an index layout on desktop.
+
+.blogs-section {
+	text-align: left;
+}
+
+// The side padding counts toward the 75rem, so the edges line up with the other sections.
+.blogs-wrap {
+	max-width: 75rem;
+	margin: 0 auto;
+	padding: 4rem 2rem;
+
+	@media (width < 576px) {
+		padding: 4rem 1.25rem;
+	}
+}
+
+// Header: kicker, title, subtitle, and the search box.
+
+.blogs-head {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	margin-bottom: 1.5rem;
+}
+
+.blogs-kicker {
+	margin: 0 0 0.5rem;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--ui-accent-text);
+}
+
+.blogs-title {
+	margin: 0;
+	font-size: 2.25rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+.blogs-sub {
+	margin: 0.75rem 0 0;
+	color: var(--bs-secondary-color);
+}
+
+.blogs-search {
+	position: relative;
+	display: block;
+	width: 100%;
+
+	svg {
+		position: absolute;
+		left: 1rem;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--bs-secondary-color);
+		pointer-events: none;
+	}
+
+	input {
+		width: 100%;
+		min-height: 2.75rem;
+		padding: 0 1rem 0 2.5rem;
+		border: 1px solid var(--ui-border-strong);
+		border-radius: 0.75rem;
+		background: var(--bs-body-bg);
+		color: var(--bs-body-color);
+
+		&:focus-visible {
+			outline: 2px solid var(--ui-accent-text);
+			outline-offset: 2px;
+		}
+	}
+}
+
+// Space the topic pills from what follows.
+.blogs-section .filter-group {
+	margin-bottom: 1.5rem;
+}
+
+.blogs-status {
+	font-size: 0.9375rem;
+	color: var(--bs-secondary-color);
+	margin: 0 0 1rem;
+}
+
+.blogs-clear {
+	border: 0;
+	background: none;
+	color: var(--ui-accent-text);
+	font-weight: 600;
+	min-height: 2.75rem;
+	padding: 0 0.25rem;
+	margin-left: 0.25rem;
+
+	&:hover {
+		text-decoration: underline;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--ui-accent-text);
+		outline-offset: 2px;
+	}
+}
+
+.blogs-empty {
+	padding: 2rem 0;
+	color: var(--bs-secondary-color);
+}
+
+// The post list
+
+.blogs-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.blogs-post {
+	position: relative;
+}
+
+.blogs-meta {
+	margin: 0 0 0.25rem;
+	font-size: 0.8125rem;
+	color: var(--bs-secondary-color);
+}
+
+.blogs-latest {
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-size: 0.6875rem;
+	color: var(--ui-accent-text);
+	margin-right: 0.5rem;
+}
+
+.blogs-post-title {
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	margin: 0 0 0.5rem;
+}
+
+// The title link is the only link; this stretches it over the whole post.
+.blogs-link {
+	color: var(--bs-body-color);
+	text-decoration: none;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+}
+
+.blogs-post:hover .blogs-link {
+	color: var(--ui-accent-text);
+}
+
+.blogs-link:focus-visible {
+	outline: 2px solid var(--ui-accent-text);
+	outline-offset: 2px;
+	border-radius: 0.25rem;
+}
+
+.blogs-excerpt {
+	color: var(--bs-secondary-color);
+	margin: 0;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	-webkit-line-clamp: 3;
+}
+
+.blogs-tags {
+	margin-top: 0.75rem;
+}
+
+.tech-chip.blogs-tag--match {
+	background: var(--bs-primary-bg-subtle);
+	border-color: var(--bs-primary-border-subtle);
+	color: var(--bs-primary-text-emphasis);
+	font-weight: 600;
+}
+
+.blogs-arrow {
+	transition: transform 0.15s ease;
+}
+
+.blogs-post:hover .blogs-arrow {
+	color: var(--ui-accent-text);
+	transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.blogs-arrow {
+		transition: none;
+	}
+}
+
+// PHONES: the numbered layout.
+
+@media (width < 992px) {
+	.blogs-post {
+		display: grid;
+		grid-template-columns: 4.5rem minmax(0, 1fr);
+		gap: 1rem;
+		padding: 1.5rem 0;
+		border-top: 1px solid var(--ui-hairline);
+	}
+
+	.blogs-item:first-child .blogs-post {
+		border-top: 0;
+	}
+
+	.blogs-num {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.blogs-num-label {
+		font-size: 0.625rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ui-accent-text);
+	}
+
+	.blogs-num-value {
+		font-size: 3.5rem;
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		color: color-mix(in srgb, var(--bs-primary) 45%, var(--bs-body-bg));
+	}
+
+	.blogs-num--latest .blogs-num-value {
+		color: var(--ui-accent-text);
+	}
+
+	.blogs-post-title {
+		font-size: 1.25rem;
+	}
+
+	.blogs-readmore,
+	.blogs-arrow {
+		display: none;
+	}
+}
+
+// DESKTOP: the index layout.
+
+@media (width >= 992px) {
+	.blogs-wrap {
+		padding: 6rem 2rem;
+	}
+
+	.blogs-head {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 2rem;
+	}
+
+	.blogs-title {
+		font-size: 3rem;
+	}
+
+	.blogs-search {
+		width: 20rem;
+		flex: none;
+	}
+
+	.blogs-num {
+		display: none;
+	}
+
+	.blogs-list {
+		border-top: 2px solid var(--bs-primary);
+	}
+
+	// The lead post: title on the left, excerpt and tags on the right.
+	.blogs-item--lead .blogs-post {
+		padding: 2.5rem 0;
+		border-bottom: 1px solid var(--ui-hairline);
+
+		.blogs-body {
+			display: grid;
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+			column-gap: 3rem;
+			grid-template-areas:
+				"meta excerpt"
+				"title excerpt"
+				"title tags"
+				"title more";
+			align-content: start;
+		}
+
+		.blogs-meta {
+			grid-area: meta;
+		}
+
+		.blogs-post-title {
+			grid-area: title;
+			font-size: 2.75rem;
+			letter-spacing: -0.02em;
+			line-height: 1.1;
+		}
+
+		.blogs-excerpt {
+			grid-area: excerpt;
+			font-size: 1.0625rem;
+		}
+
+		.blogs-tags {
+			grid-area: tags;
+		}
+
+		.blogs-readmore {
+			grid-area: more;
+			display: inline-block;
+			margin-top: 1rem;
+			font-weight: 600;
+			color: var(--ui-accent-text);
+		}
+
+		.blogs-arrow {
+			display: none;
+		}
+	}
+
+	// The other rows: date, title over excerpt, tags, arrow.
+	.blogs-item:not(.blogs-item--lead) .blogs-post {
+		display: grid;
+		grid-template-columns: 7rem minmax(0, 1fr) auto 1.5rem;
+		column-gap: 1.5rem;
+		align-items: center;
+		padding: 1.25rem 0;
+		border-bottom: 1px solid var(--ui-hairline);
+
+		// The body's children become the row's grid items directly.
+		.blogs-body {
+			display: contents;
+		}
+
+		.blogs-meta {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+		}
+
+		.blogs-post-title {
+			grid-column: 2;
+			grid-row: 1;
+			font-size: 1.125rem;
+			margin: 0 0 0.25rem;
+		}
+
+		.blogs-excerpt {
+			grid-column: 2;
+			grid-row: 2;
+			-webkit-line-clamp: 2;
+			font-size: 0.9375rem;
+		}
+
+		.blogs-tags {
+			grid-column: 3;
+			grid-row: 1 / span 2;
+			margin-top: 0;
+			justify-content: flex-end;
+			justify-self: end;
+			max-width: 22rem;
+		}
+
+		.blogs-read,
+		.blogs-latest,
+		.blogs-readmore {
+			display: none;
+		}
+
+		.blogs-arrow {
+			grid-column: 4;
+			grid-row: 1 / span 2;
+			align-self: center;
+			color: var(--ui-accent-text);
+			font-size: 1.125rem;
+		}
+	}
+}
