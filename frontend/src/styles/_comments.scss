@@ -389,6 +389,18 @@
 					overflow-x: auto;
 					margin: 0.75rem 0;
 					font-size: 0.875em;
+
+					code {
+						background: transparent;
+						padding: 0;
+					}
+				}
+
+				blockquote {
+					border-left: 0.25rem solid var(--bs-primary);
+					padding-left: 0.75rem;
+					margin: 0.75rem 0;
+					font-size: inherit;
 				}
 			}
 			

@@ -5,6 +5,7 @@ import { YakShaverSpinner } from "./shared/YakShaverSpinner";
 import { FilterGroup } from "./shared/FilterGroup";
 import { API_URL } from "../utils/api";
 import { formatMonthYear } from "../utils/ui";
+import { rememberPosts } from "../utils/blogPostCache";
 import { padNumber, postNumbers, postTime, readingMinutes, shortExcerpt, topicOptions } from "../utils/blogList";
 
 // Posts shown before "Show all" kicks in.
@@ -25,6 +26,7 @@ export const Blogs = () => {
 			.then(data => {
 				const postsData = Array.isArray(data) ? data : data.data || [];
 				setPosts(postsData);
+				rememberPosts(postsData);
 				setLoading(false);
 			})
 			.catch(() => {

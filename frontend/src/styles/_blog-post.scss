@@ -75,6 +75,17 @@
 				border-radius: var(--bs-border-radius-lg);
 				overflow-x: auto;
 				margin: 1.5rem 0;
+
+				code {
+					background: transparent;
+					padding: 0;
+				}
+			}
+
+			blockquote {
+				border-left: 0.25rem solid var(--bs-primary);
+				padding-left: 1rem;
+				margin: 1.5rem 0;
 			}
 		}
 	}
