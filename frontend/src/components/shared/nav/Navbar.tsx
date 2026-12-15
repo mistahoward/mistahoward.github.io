@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { route } from "preact-router";
 import { ThemeToggle } from "./ThemeToggle";
 import type { NavItem } from "../../../types/navbar.types";
@@ -16,6 +16,7 @@ export const Navbar = () => {
 	const [activeSection, setActiveSection] = useState<string>("");
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [currentPath, setCurrentPath] = useState<string>("");
+	const menuToggleRef = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
 		setCurrentPath(window.location.pathname);
@@ -83,6 +84,36 @@ export const Navbar = () => {
 		}
 	}, [currentPath]);
 
+	// While the full-screen menu is open the page behind it doesn't scroll. Escape closes it,
+	// and so does widening the window to where the desktop links show.
+	useLayoutEffect(() => {
+		if (!mobileMenuOpen) return undefined;
+
+		const close = () => setMobileMenuOpen(false);
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			close();
+			menuToggleRef.current?.focus();
+		};
+		const desktop = window.matchMedia("(min-width: 576px)");
+		const previousOverflow = document.body.style.overflow;
+
+		document.body.style.overflow = "hidden";
+		document.addEventListener("keydown", onKeyDown);
+		desktop.addEventListener("change", close);
+		return () => {
+			document.body.style.overflow = previousOverflow;
+			document.removeEventListener("keydown", onKeyDown);
+			desktop.removeEventListener("change", close);
+		};
+	}, [mobileMenuOpen]);
+
+	// Tabbing past the last link would land on the page hidden behind the menu, so close it.
+	const onNavFocusOut = (event: FocusEvent) => {
+		const next = event.relatedTarget as Node | null;
+		if (mobileMenuOpen && next && !(event.currentTarget as HTMLElement).contains(next)) setMobileMenuOpen(false);
+	};
+
 	const handleNavClick = (item: NavItem) => {
 		if (item.id === "name") {
 			route("/");
@@ -108,7 +139,7 @@ export const Navbar = () => {
 		));
 
 	return (
-		<nav className="custom-navbar" aria-label="Main">
+		<nav className={`custom-navbar${mobileMenuOpen ? " is-menu-open" : ""}`} aria-label="Main" onFocusOut={onNavFocusOut}>
 			<div className="custom-navbar-inner">
 				<button className="navbar-brand-mark" onClick={() => handleNavClick(brandItem)}>
 					{brandItem.label}
@@ -130,24 +161,28 @@ export const Navbar = () => {
 				<div className="navbar-mobile-controls d-sm-none">
 					<ThemeToggle />
 					<button
+						ref={menuToggleRef}
+						type="button"
 						className="navbar-hamburger"
-						aria-label="Open menu"
-						onClick={() => setMobileMenuOpen(true)}
-						style={{ display: mobileMenuOpen ? "none" : undefined }}
+						aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+						aria-expanded={mobileMenuOpen}
+						aria-controls={mobileMenuOpen ? "navbar-mobile-menu" : undefined}
+						onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
 					>
-						<span className="navbar-toggler-icon" />
+						<span className="navbar-toggler-icon" aria-hidden="true" />
 					</button>
 				</div>
 
 				{mobileMenuOpen && (
-					<div className="navbar-mobile-overlay" onClick={() => setMobileMenuOpen(false)}>
-						<div className="navbar-mobile-menu" onClick={e => e.stopPropagation()}>
-							<button className="navbar-mobile-close" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)}>
-								&times;
-							</button>
-							<div className="navbar-mobile-links">
-								{renderNavLinks("navbar-link")}
-							</div>
+					<div id="navbar-mobile-menu" className="navbar-mobile-menu">
+						<div className="navbar-mobile-links">{renderNavLinks("navbar-link")}</div>
+						<div className="navbar-mobile-actions">
+							<a className="navbar-mobile-action navbar-mobile-action--primary" href="mailto:me@jayhoward.dev">
+								Email me
+							</a>
+							<a className="navbar-mobile-action" href="/resume.pdf" download="Jay-Howard-Resume.pdf">
+								Resume
+							</a>
 						</div>
 					</div>
 				)}

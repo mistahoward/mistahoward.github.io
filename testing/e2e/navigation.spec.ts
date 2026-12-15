@@ -44,6 +44,39 @@ test.describe("Navigation", () => {
 		}
 	});
 
+	test("mobile menu fills the screen, and closes from the button, Escape or a link", async ({ page }) => {
+		await page.setViewportSize(MOBILE_VIEWPORT);
+		await page.goto("/");
+
+		const menu = page.locator(".navbar-mobile-menu");
+		const openButton = page.getByRole("button", { name: "Open menu" });
+
+		await openButton.click();
+		// Let the short opening animation finish before measuring.
+		await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+		const box = await menu.boundingBox();
+		expect(box?.x).toBe(0);
+		expect(box?.width).toBe(MOBILE_VIEWPORT.width);
+		expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(MOBILE_VIEWPORT.height);
+		await expect(menu.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/resume.pdf");
+		await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+
+		await page.getByRole("button", { name: "Close menu" }).click();
+		await expect(menu).toHaveCount(0);
+		await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+
+		await openButton.click();
+		await page.keyboard.press("Escape");
+		await expect(menu).toHaveCount(0);
+		await expect(openButton).toBeFocused();
+
+		await openButton.click();
+		await menu.getByRole("button", { name: "Projects", exact: true }).click();
+		await expect(menu).toHaveCount(0);
+		await expect(page).toHaveURL(/\/projects$/);
+		await expect(page.locator("#projects")).toBeInViewport();
+	});
+
 	test("footer and nav Resume link are present", async ({ page }) => {
 		await page.setViewportSize(DESKTOP_VIEWPORT);
 		await page.goto("/");
