@@ -1,5 +1,6 @@
 import { FaRegEnvelope } from "react-icons/fa";
 import { LuFileUser, LuGithub, LuLinkedin } from "react-icons/lu";
+import { ResumeLink } from "./ResumeLink";
 
 export const ContactInfo = () => {
 	return (
@@ -26,9 +27,9 @@ export const ContactInfo = () => {
 				<a href="mailto:me@jayhoward.dev" aria-label="Email" className="text-primary">
 					<FaRegEnvelope />
 				</a>
-				<a href="/resume.pdf" download="Jay-Howard-Resume.pdf" aria-label="Resume" title="Download resume" className="text-primary">
+				<ResumeLink aria-label="Resume" title="Download resume" className="text-primary">
 					<LuFileUser />
-				</a>
+				</ResumeLink>
 			</div>
 		</div>
 	);
