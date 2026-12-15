@@ -176,9 +176,15 @@ export const PetDex = () => {
 	};
 
 	return (
-		<section id="pet-dex" className="min-vh-100 d-flex align-items-center justify-content-center">
-			<div className="container">
-				<h2 className="display-4 fw-bold mb-4 text-center">Pet Dex</h2>
+		<section id="pet-dex" aria-labelledby="pet-dex-heading">
+			<div className="section-shell">
+				<header className="section-head">
+					<span className="section-kicker">Pet Dex</span>
+					<h2 id="pet-dex-heading" className="section-title">
+						Meet the crew
+					</h2>
+					<p className="section-sub">The family I mentioned. Pick one on the handheld.</p>
+				</header>
 				{loading ? (
 					<div className="d-flex justify-content-center py-5">
 						<YakShaverSpinner />

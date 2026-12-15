@@ -73,10 +73,14 @@
 	background: #111827;
 	color: #9ca3af;
 	padding: 2rem;
+
+	@media (width < 576px) {
+		padding-inline: 1.25rem;
+	}
 }
 
 .footer-bar-inner {
-	max-width: 75rem;
+	max-width: 71rem; // the 75rem section width, less its side padding
 	margin: 0 auto;
 	display: flex;
 	flex-wrap: wrap;

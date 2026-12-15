@@ -1,17 +1,26 @@
 @import "./variables";
 
-// The light bar is 4.25rem tall; keep main's padding-top (set from this
+// The navy bar is 4.25rem tall; keep main's padding-top (set from this
 // variable in _base.scss) in sync with it.
 :root {
 	--navbar-height: 4.25rem;
 }
 
 .custom-navbar {
+	// Navy in both themes, matching the footer bar, so everything inside (the phone menu too)
+	// uses light text and hairlines. The orange (amber in dark mode) still comes from the theme.
+	--bs-body-bg: #111827;
+	--bs-body-color: #f9fafb;
+	--bs-secondary-color: #d1d5db;
+	--ui-border: rgb(255 255 255 / 22%);
+	--ui-border-strong: rgb(255 255 255 / 40%);
+	--ui-hairline: rgb(255 255 255 / 10%);
+
 	display: flex;
 	align-items: center;
 	padding: 0;
 	height: 4.25rem;
-	background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+	background: color-mix(in srgb, var(--bs-body-bg) 94%, transparent);
 	backdrop-filter: blur(8px);
 	border: none;
 	border-bottom: 1px solid var(--ui-hairline);
@@ -54,6 +63,7 @@
 	border: none;
 	border-radius: 0.5rem;
 	padding: 0.5rem 0.75rem;
+	margin-left: -0.75rem; // lines the letters up with the sections below
 	min-height: 2.75rem; // 44px tap target
 	cursor: pointer;
 
@@ -112,6 +122,12 @@
 	padding: 0.5rem;
 	margin: 0;
 	line-height: 1;
+	color: var(--bs-body-color);
+
+	&:hover,
+	&:focus {
+		color: var(--bs-primary);
+	}
 }
 
 .navbar-resume {
@@ -150,7 +166,7 @@
 
 	&:hover,
 	&:focus {
-		background: rgb(0 0 0 / 8%);
+		background: var(--ui-hairline);
 	}
 }
 
@@ -169,14 +185,10 @@
 	display: inline-block;
 	width: 1.5rem;
 	height: 1.5rem;
-	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2833,37,41,0.8%29' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,0.8%29' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: 100% 100%;
-}
-
-[data-bs-theme="dark"] .navbar-toggler-icon {
-	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,0.8%29' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
 .navbar-mobile-overlay {
@@ -266,6 +278,6 @@
 	}
 
 	.custom-navbar-inner {
-		padding: 0 1rem;
+		padding: 0 1.25rem;
 	}
 }

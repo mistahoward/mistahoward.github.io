@@ -195,7 +195,7 @@
 	}
 
 	&:nth-child(even) {
-		background: var(--bs-primary-border-subtle);
+		background: color-mix(in srgb, var(--bs-primary-border-subtle) 60%, var(--bs-primary-bg-subtle));
 	}
 }
 
