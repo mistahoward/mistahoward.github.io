@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useCallback } from "preact/hooks";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { StatePersistence } from "../../../utils/state-persistence";
 import { AutoSaveToast } from "../shared/AutoSaveToast";
+import { API_URL } from "../../../utils/api";
 
 export const BlogForm = ({ formData, setFormData, onSubmit, onCancel, editingItem }: BlogFormProps) => {
 	const [allTags, setAllTags] = useState<string[]>([]);
@@ -124,7 +125,7 @@ export const BlogForm = ({ formData, setFormData, onSubmit, onCancel, editingIte
 
 	useEffect(() => {
 		const token = localStorage.getItem("adminToken");
-		fetch("/api/admin/tags", {
+		fetch(`${API_URL}/api/admin/tags`, {
 			headers: token ? { Authorization: `Bearer ${token}` } : {},
 		})
 			.then(res => res.json())
@@ -139,12 +140,15 @@ export const BlogForm = ({ formData, setFormData, onSubmit, onCancel, editingIte
 			setTagSuggestions([]);
 			return;
 		}
-		const inputLower = tagInput.toLowerCase();
-		setTagSuggestions(allTags.filter(t => t.toLowerCase().includes(inputLower) && !formData.tags.includes(t)));
+		const inputLower = tagInput.trim().toLowerCase();
+		const chosen = formData.tags.map(t => t.toLowerCase());
+		setTagSuggestions(allTags.filter(t => t.toLowerCase().includes(inputLower) && !chosen.includes(t.toLowerCase())));
 	}, [tagInput, allTags, formData.tags]);
 
-	const addTag = (tag: string) => {
-		if (!formData.tags.includes(tag)) {
+	const addTag = (typed: string) => {
+		// Reuse an existing tag's spelling so "ai" doesn't become a second "AI"
+		const tag = allTags.find(t => t.toLowerCase() === typed.toLowerCase()) ?? typed;
+		if (!formData.tags.some(t => t.toLowerCase() === tag.toLowerCase())) {
 			setFormData({ ...formData, tags: [...formData.tags, tag] });
 			setHasUserMadeChanges(true);
 		}

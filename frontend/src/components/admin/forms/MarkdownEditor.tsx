@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "preact/hooks";
 import { YakShaverSpinner } from "../../shared/YakShaverSpinner";
+import { API_URL } from "../../../utils/api";
 import { markdownToHtml, createDebouncedMarkdownConverter } from "../../../utils/markdown";
 
 interface MarkdownEditorProps {
@@ -128,7 +129,7 @@ export const MarkdownEditor = ({ value, onChange, placeholder, rows = 15, classN
 							formData.append("image", file);
 
 							const token = localStorage.getItem("adminToken");
-							const response = await fetch("/api/admin/upload-image", {
+							const response = await fetch(`${API_URL}/api/admin/upload-image`, {
 								method: "POST",
 								headers: token ? { Authorization: `Bearer ${token}` } : {},
 								body: formData,
@@ -181,7 +182,7 @@ export const MarkdownEditor = ({ value, onChange, placeholder, rows = 15, classN
 					formData.append("image", file);
 
 					const token = localStorage.getItem("adminToken");
-					const response = await fetch("/api/admin/upload-image", {
+					const response = await fetch(`${API_URL}/api/admin/upload-image`, {
 						method: "POST",
 						headers: token ? { Authorization: `Bearer ${token}` } : {},
 						body: formData,
@@ -220,7 +221,7 @@ export const MarkdownEditor = ({ value, onChange, placeholder, rows = 15, classN
 					formData.append("image", file);
 
 					const token = localStorage.getItem("adminToken");
-					const response = await fetch("/api/admin/upload-image", {
+					const response = await fetch(`${API_URL}/api/admin/upload-image`, {
 						method: "POST",
 						headers: token ? { Authorization: `Bearer ${token}` } : {},
 						body: formData,

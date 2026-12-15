@@ -37,6 +37,19 @@ interface Env {
 
 const router = Router();
 
+// Finds each tag ignoring case ("ai" reuses "AI"), creates the missing ones,
+// and drops blanks and repeats.
+const resolveTagIds = async (db: ReturnType<typeof drizzle>, names: unknown[]) => {
+	const cleaned = names.map((n) => (typeof n === 'string' ? n.trim() : '')).filter(Boolean);
+	// One at a time, so two spellings in the same post can't both insert a tag
+	return cleaned.reduce<Promise<number[]>>(async (prev, name) => {
+		const ids = await prev;
+		const [found] = await db.select().from(tags).where(sql`lower(${tags.name}) = lower(${name})`);
+		const tag = found ?? (await db.insert(tags).values({ name }).returning())[0];
+		return ids.includes(tag.id) ? ids : [...ids, tag.id];
+	}, Promise.resolve([]));
+};
+
 // Admin authentication endpoint
 router.post('/api/admin/auth', async (request: Request, env: Env) => {
 	console.log('[ADMIN] POST /api/admin/auth called');
@@ -92,15 +105,7 @@ router.post('/api/admin/blog', async (request: Request, env: Env) => {
 		const newPost = newPostArr[0];
 
 		if (body.tags && Array.isArray(body.tags)) {
-			const tagIds: number[] = [];
-			for (const tagName of body.tags) {
-				let tag = (await db.select().from(tags).where(eq(tags.name, tagName)))[0];
-				if (!tag) {
-					const inserted = await db.insert(tags).values({ name: tagName }).returning();
-					tag = inserted[0];
-				}
-				tagIds.push(tag.id);
-			}
+			const tagIds = await resolveTagIds(db, body.tags);
 			for (const tagId of tagIds) {
 				await db.insert(blogPostTags).values({ blogPostId: newPost.id, tagId }).onConflictDoNothing();
 			}
@@ -151,15 +156,7 @@ router.put('/api/admin/blog/:id', async (request: Request, env: Env, ctx: any) =
 		const updatedPost = updatedPostArr[0];
 
 		if (body.tags && Array.isArray(body.tags)) {
-			const tagIds: number[] = [];
-			for (const tagName of body.tags) {
-				let tag = (await db.select().from(tags).where(eq(tags.name, tagName)))[0];
-				if (!tag) {
-					const inserted = await db.insert(tags).values({ name: tagName }).returning();
-					tag = inserted[0];
-				}
-				tagIds.push(tag.id);
-			}
+			const tagIds = await resolveTagIds(db, body.tags);
 			// Remove old associations
 			await db.delete(blogPostTags).where(eq(blogPostTags.blogPostId, id));
 			// Add new associations
