@@ -1,23 +1,22 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { route } from "preact-router";
 import { ThemeToggle } from "./ThemeToggle";
 import type { NavItem } from "../../../types/navbar.types";
 import { updatePageTitle } from "../../../utils/title";
 
-const leftNavItems: NavItem[] = [
+const navItems: NavItem[] = [
 	{ id: "about", label: "About" },
 	{ id: "projects", label: "Projects" },
+	{ id: "pet-dex", label: "Pet Dex" },
+	{ id: "blogs", label: "Blog" },
 ];
-const centerNavItem: NavItem = { id: "name", label: "J.H" };
-const rightNavItems: NavItem[] = [
-	{ id: "pet-dex", label: "Pet-Dex" },
-	{ id: "blogs", label: "Blogs" },
-];
+const brandItem: NavItem = { id: "name", label: "J.H" };
 
 export const Navbar = () => {
 	const [activeSection, setActiveSection] = useState<string>("");
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [currentPath, setCurrentPath] = useState<string>("");
+	const menuToggleRef = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
 		setCurrentPath(window.location.pathname);
@@ -42,7 +41,7 @@ export const Navbar = () => {
 		const isBlogPostRoute = currentPath.startsWith("/blog/");
 
 		if (isHomePageRoute) {
-			const sectionIds = [...leftNavItems.map(item => item.id), ...rightNavItems.map(item => item.id)];
+			const sectionIds = navItems.map(item => item.id);
 			const handleScroll = () => {
 				const navbar = document.querySelector<HTMLElement>(".custom-navbar");
 				const navbarHeight = navbar ? navbar.offsetHeight : 0;
@@ -85,6 +84,36 @@ export const Navbar = () => {
 		}
 	}, [currentPath]);
 
+	// While the full-screen menu is open the page behind it doesn't scroll. Escape closes it,
+	// and so does widening the window to where the desktop links show.
+	useLayoutEffect(() => {
+		if (!mobileMenuOpen) return undefined;
+
+		const close = () => setMobileMenuOpen(false);
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			close();
+			menuToggleRef.current?.focus();
+		};
+		const desktop = window.matchMedia("(min-width: 576px)");
+		const previousOverflow = document.body.style.overflow;
+
+		document.body.style.overflow = "hidden";
+		document.addEventListener("keydown", onKeyDown);
+		desktop.addEventListener("change", close);
+		return () => {
+			document.body.style.overflow = previousOverflow;
+			document.removeEventListener("keydown", onKeyDown);
+			desktop.removeEventListener("change", close);
+		};
+	}, [mobileMenuOpen]);
+
+	// Tabbing past the last link would land on the page hidden behind the menu, so close it.
+	const onNavFocusOut = (event: FocusEvent) => {
+		const next = event.relatedTarget as Node | null;
+		if (mobileMenuOpen && next && !(event.currentTarget as HTMLElement).contains(next)) setMobileMenuOpen(false);
+	};
+
 	const handleNavClick = (item: NavItem) => {
 		if (item.id === "name") {
 			route("/");
@@ -97,78 +126,67 @@ export const Navbar = () => {
 		setMobileMenuOpen(false);
 	};
 
+	const renderNavLinks = (className: string) =>
+		navItems.map(item => (
+			<button
+				key={item.id}
+				className={`${className}${activeSection === item.id ? " active" : ""}`}
+				aria-current={activeSection === item.id ? "page" : undefined}
+				onClick={() => handleNavClick(item)}
+			>
+				{item.label}
+			</button>
+		));
+
 	return (
-		<nav className="custom-navbar">
+		<nav className={`custom-navbar${mobileMenuOpen ? " is-menu-open" : ""}`} aria-label="Main" onFocusOut={onNavFocusOut}>
 			<div className="custom-navbar-inner">
-				<div className="navbar-mobile-left d-sm-none">
-					<button
-						className="navbar-hamburger"
-						aria-label="Open menu"
-						onClick={() => setMobileMenuOpen(true)}
-						style={{ display: mobileMenuOpen ? "none" : undefined }}
-					>
-						<span className="navbar-toggler-icon" />
-					</button>
-					<button className="nav-link fw-bold text-primary navbar-mobile-brand" onClick={() => handleNavClick(centerNavItem)}>
-						{centerNavItem.label}
-					</button>
-				</div>
-				<div className="navbar-theme-toggle d-sm-none">
-					<ThemeToggle />
+				<button className="navbar-brand-mark" onClick={() => handleNavClick(brandItem)}>
+					{brandItem.label}
+				</button>
+
+				<div className="navbar-links d-none d-sm-flex">
+					{renderNavLinks("navbar-link")}
 				</div>
 
-				<div className="navbar-section left d-none d-sm-flex">
-					{leftNavItems.map(item => (
-						<button
-							key={item.id}
-							className={`nav-link${activeSection === item.id ? " active" : ""}`}
-							onClick={() => handleNavClick(item)}
-						>
-							{item.label}
-						</button>
-					))}
-				</div>
-				<div className="navbar-section center d-none d-sm-flex">
-					<button className="nav-link fw-bold text-primary" onClick={() => handleNavClick(centerNavItem)}>
-						{centerNavItem.label}
-					</button>
-				</div>
-				<div className="navbar-section right d-none d-sm-flex">
-					{rightNavItems.map(item => (
-						<button
-							key={item.id}
-							className={`nav-link${activeSection === item.id ? " active" : ""}`}
-							onClick={() => handleNavClick(item)}
-						>
-							{item.label}
-						</button>
-					))}
-				</div>
-				<div className="navbar-theme-toggle d-none d-sm-flex">
+				<div className="navbar-spacer d-none d-sm-flex" aria-hidden="true" />
+
+				<div className="navbar-actions d-none d-sm-flex">
 					<ThemeToggle />
+					<a className="navbar-resume" href="/resume.pdf" download="Jay-Howard-Resume.pdf">
+						Resume
+					</a>
+				</div>
+
+				<div className="navbar-mobile-controls d-sm-none">
+					<ThemeToggle />
+					<button
+						ref={menuToggleRef}
+						type="button"
+						className="navbar-hamburger"
+						aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+						aria-expanded={mobileMenuOpen}
+						aria-controls={mobileMenuOpen ? "navbar-mobile-menu" : undefined}
+						onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+					>
+						<span className="navbar-toggler-icon" aria-hidden="true" />
+					</button>
 				</div>
 
 				{mobileMenuOpen && (
-					<div className="navbar-mobile-overlay" onClick={() => setMobileMenuOpen(false)}>
-						<div className="navbar-mobile-menu" onClick={e => e.stopPropagation()}>
-							<button className="navbar-mobile-close" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)}>
-								&times;
-							</button>
-							<div className="navbar-mobile-links">
-								{[...leftNavItems, centerNavItem, ...rightNavItems].map(item => (
-									<button
-										key={item.id}
-										className={`nav-link${activeSection === item.id ? " active" : ""}`}
-										onClick={() => handleNavClick(item)}
-									>
-										{item.label}
-									</button>
-								))}
-							</div>
+					<div id="navbar-mobile-menu" className="navbar-mobile-menu">
+						<div className="navbar-mobile-links">{renderNavLinks("navbar-link")}</div>
+						<div className="navbar-mobile-actions">
+							<a className="navbar-mobile-action navbar-mobile-action--primary" href="mailto:me@jayhoward.dev">
+								Email me
+							</a>
+							<a className="navbar-mobile-action" href="/resume.pdf" download="Jay-Howard-Resume.pdf">
+								Resume
+							</a>
 						</div>
 					</div>
 				)}
 			</div>
 		</nav>
 	);
-};
+};

@@ -40,16 +40,17 @@ These are the fields on the admin form's "Add New Project", and how a card shows
 | Field | How the card uses it |
 | --- | --- |
 | **Name** (required) | The card's title. |
-| **Project Type** (required) | `personal`, `professional` or `academic`. Cards are grouped under Professional, Personal and Academic, in that order, and the filter buttons follow these types. |
-| **Description** | Plain text, and the line breaks show, so a blank line starts a new paragraph. After 220 characters it's cut to 4 lines with a "Read more" button, so the first sentence or two has to carry the pitch. |
+| **Project Type** (required) | `personal`, `professional` or `academic`. The list runs professional, then personal, then academic, with no group headings. It shows as a small label on the card, and the filter buttons follow these types. |
+| **Description** | Plain text, and the line breaks show, so a blank line starts a new paragraph. A closed card shows only the first paragraph, cut to 3 lines (5 on the featured card), with a "Read more" button, so the first sentence or two has to carry the pitch. |
 | **GitHub URL** | Adds a GitHub button and a stars badge. Leave it blank for a private repo, which hides both. The column is `NOT NULL`, and the form sends an empty string. |
-| **Live URL** | Adds a "Live Demo" button. |
-| **Technologies** | Comma-separated. Each entry is either a key from `iconMap` (`SiReact`, `FaPython`) or a label from `iconNameToLabel` (`React`, `Claude Code`), and either way it gets that icon. Case and spaces don't matter for a label. Anything else shows as plain text with no icon. The first 6 show, then "+N more". |
-| **Image URL** | An optional banner across the top, 200 px tall and cropped to fill. |
+| **Live URL** | Adds a "Live demo" link. |
+| **Technologies** | Comma-separated. Each entry is either a key from `iconMap` (`SiReact`, `FaPython`) or a label from `iconNameToLabel` (`React`, `Claude Code`), and either way it gets that icon. Case and spaces don't matter for a label. Anything else shows as plain text with no icon. A closed card shows the first 3 (5 on the featured card), then "+N". |
+| **Image URL** | Optional. The newest project with an image becomes the large featured card at the top, with the image cropped to fill. On any other project the image shows only once the card is open. With no images at all, there is no featured card. |
 | **NuGet Package ID** | Adds the package's version and download badges. |
 
-- **Order:** newest first by `created_at` within each group (`routes/public.ts`), with no manual ordering. To put a card on top, create it last.
-- **Search** matches the name, the description and the raw Technologies text.
+- **Layout:** the featured card, then 3 cards, then compact rows that open into the full card. 3 rows show until "Show all N projects" is pressed.
+- **Order:** newest first by `created_at` within each type (`routes/public.ts`), with no manual ordering. To put a card ahead of the others of its type, create it last.
+- **Search** matches the name, the description and the technologies, by key or label.
 - **Experience entries** take Technologies the same way.
 
 ### Adding a technology icon

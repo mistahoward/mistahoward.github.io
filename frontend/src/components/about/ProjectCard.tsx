@@ -5,17 +5,20 @@ import { splitTechnologies } from "../../utils/technologies";
 import { TechChips } from "../shared/TechChips";
 import { ProjectBadges } from "./ProjectBadges";
 
-const PREVIEW_TECH_COUNT = 4;
+const PREVIEW_TECH_COUNT = 3;
+
+// "personal" -> "Personal", for the small type line on cards and rows.
+export const typeLabel = (type: string) => type.charAt(0).toUpperCase() + type.slice(1);
 
 // A blank line in the admin form's description starts a new paragraph.
-const splitParagraphs = (description?: string) =>
+export const splitParagraphs = (description?: string) =>
 	(description ?? "")
 		.split(/\n\s*\n/)
 		.map(paragraph => paragraph.trim())
 		.filter(Boolean);
 
 // True while the clamped summary hides part of its text, so a short project gets no Read more.
-const useIsClamped = (ref: { current: HTMLElement | null }, active: boolean) => {
+export const useIsClamped = (ref: { current: HTMLElement | null }, active: boolean) => {
 	const [clamped, setClamped] = useState(false);
 
 	useLayoutEffect(() => {
@@ -46,11 +49,13 @@ interface ProjectCardProps {
 	expanded: boolean;
 	onToggle: (id: number) => void;
 	className?: string;
+	// Inside an opened row, which already shows the name and type and does the closing.
+	inRow?: boolean;
 }
 
 // Closed: the first paragraph (clamped), a few tech chips and Read more. Open: every paragraph,
 // the image if there is one, and every chip.
-export const ProjectCard = ({ project, expanded, onToggle, className = "" }: ProjectCardProps) => {
+export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow = false }: ProjectCardProps) => {
 	const summaryRef = useRef<HTMLParagraphElement>(null);
 	const clamped = useIsClamped(summaryRef, !expanded);
 
@@ -58,7 +63,8 @@ export const ProjectCard = ({ project, expanded, onToggle, className = "" }: Pro
 	const techs = splitTechnologies(project.technologies);
 	const previewTechs = techs.slice(0, PREVIEW_TECH_COUNT);
 	const hiddenTechCount = techs.length - previewTechs.length;
-	const hasDetails = expanded || clamped || paragraphs.length > 1 || hiddenTechCount > 0 || !!project.imageUrl;
+	const hasDetails =
+		!inRow && (expanded || clamped || paragraphs.length > 1 || hiddenTechCount > 0 || !!project.imageUrl);
 	const showPreviewTechs = !expanded && techs.length > 0;
 
 	const titleId = `project-${project.id}-title`;
@@ -68,9 +74,12 @@ export const ProjectCard = ({ project, expanded, onToggle, className = "" }: Pro
 	return (
 		<article className={`project-card${className}`} aria-labelledby={titleId}>
 			<div className="project-card-header">
-				<h4 id={titleId} className="project-title">
-					{project.name}
-				</h4>
+				<div className={inRow ? "visually-hidden" : undefined}>
+					<p className="project-type">{typeLabel(project.projectType)}</p>
+					<h3 id={titleId} className="project-title">
+						{project.name}
+					</h3>
+				</div>
 				<div className="project-meta">
 					<ProjectBadges githubUrl={project.githubUrl} nugetPackageId={project.nugetPackageId} />
 					{project.githubUrl && <ExternalLink href={project.githubUrl} label="GitHub" projectName={project.name} />}

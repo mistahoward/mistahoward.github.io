@@ -1,12 +1,14 @@
-import { useEffect, useState, useMemo, useRef } from "preact/hooks";
+import { useEffect, useState, useMemo } from "preact/hooks";
 import { fetchItems } from "../../utils/crud";
 import { Project } from "../../types/data-manager.types";
 import { LoadingSpinner } from "../../utils/ui";
 import { splitTechnologies, techLabel } from "../../utils/technologies";
 import { useAnnouncement } from "../../utils/useAnnouncement";
 import { FilterGroup } from "../shared/FilterGroup";
-import { ShowAllToggle, phoneExtraClass } from "../shared/ShowAllToggle";
+import { ShowAllToggle } from "../shared/ShowAllToggle";
 import { ProjectCard } from "./ProjectCard";
+import { ProjectFeatured } from "./ProjectFeatured";
+import { ProjectRow } from "./ProjectRow";
 
 const TYPE_FILTERS = [
 	{ value: "all", label: "All" },
@@ -17,17 +19,15 @@ const TYPE_FILTERS = [
 
 // "All" lists professional work first. Any other type goes last, alphabetically.
 const GROUP_ORDER = ["professional", "personal", "academic"];
-const GROUP_LABELS: Record<string, string> = { professional: "Professional", personal: "Personal", academic: "Academic" };
 
-// Phones show this many cards, then "Show all".
-const PHONE_PREVIEW = 6;
+// The grid holds this many cards; the rest become compact rows, previewed three at a time.
+const GRID_COUNT = 3;
+const ROW_PREVIEW = 3;
 
 const groupRank = (type: string) => {
 	const rank = GROUP_ORDER.indexOf(type);
 	return rank === -1 ? GROUP_ORDER.length : rank;
 };
-
-const groupLabel = (type: string) => GROUP_LABELS[type] ?? type.charAt(0).toUpperCase() + type.slice(1);
 
 const matchesSearch = (project: Project, query: string) => {
 	if (!query) return true;
@@ -53,7 +53,6 @@ export const ProjectList = () => {
 	const [selectedType, setSelectedType] = useState("all");
 	const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
 	const [showAll, setShowAll] = useState(false);
-	const resultsRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		fetchItems<Project>({
@@ -77,25 +76,32 @@ export const ProjectList = () => {
 		[matches]
 	);
 
-	// Each group also records where its first card falls in the whole list, for the phone preview.
-	const groups = useMemo(() => {
-		const byType = new Map<string, Project[]>();
-		matches.forEach(project => {
-			const type = project.projectType.toLowerCase();
-			if (selectedType !== "all" && type !== selectedType) return;
-			byType.set(type, [...(byType.get(type) ?? []), project]);
-		});
-		let start = 0;
-		return [...byType.entries()]
-			.sort(([a], [b]) => groupRank(a) - groupRank(b) || a.localeCompare(b))
-			.map(([type, items]) => {
-				const group = { type, items, start };
-				start += items.length;
-				return group;
-			});
-	}, [matches, selectedType]);
+	// One flat list, grouped by type but without the group headings: professional first,
+	// then personal and academic, keeping the API's newest-first order inside each type.
+	const ordered = useMemo(
+		() =>
+			matches
+				.filter(project => selectedType === "all" || project.projectType.toLowerCase() === selectedType)
+				.sort((a, b) => groupRank(a.projectType.toLowerCase()) - groupRank(b.projectType.toLowerCase())),
+		[matches, selectedType]
+	);
 
-	const shownCount = groups.reduce((sum, group) => sum + group.items.length, 0);
+	// The featured card is the newest project that has an image. createdAt is "YYYY-MM-DD...",
+	// so a plain string compare picks the newest without touching Date.
+	const featured = useMemo(
+		() =>
+			ordered
+				.filter(project => project.imageUrl)
+				.reduce<Project | undefined>((best, project) => (best && best.createdAt >= project.createdAt ? best : project), undefined),
+		[ordered]
+	);
+
+	const rest = useMemo(() => (featured ? ordered.filter(project => project.id !== featured.id) : ordered), [ordered, featured]);
+	const gridProjects = rest.slice(0, GRID_COUNT);
+	const rowProjects = rest.slice(GRID_COUNT);
+	const shownRows = showAll ? rowProjects : rowProjects.slice(0, ROW_PREVIEW);
+
+	const shownCount = ordered.length;
 	const status = describeResults(shownCount, selectedType, query);
 	const { announcement, markInteracted } = useAnnouncement(status);
 
@@ -103,12 +109,12 @@ export const ProjectList = () => {
 		markInteracted();
 		setSelectedType(type);
 		setShowAll(false);
-		if (resultsRef.current) resultsRef.current.scrollTop = 0;
 	};
 
 	const updateSearch = (value: string) => {
 		markInteracted();
 		setSearch(value);
+		setShowAll(false);
 	};
 
 	const toggleExpanded = (id: number) => {
@@ -131,19 +137,8 @@ export const ProjectList = () => {
 	if (!projects.length) return <div>No projects found.</div>;
 
 	return (
-		<div className="projects-pane">
-			<div className="projects-sidebar">
-				<label className="visually-hidden" htmlFor="project-search">
-					Search projects
-				</label>
-				<input
-					id="project-search"
-					type="search"
-					className="form-control projects-search"
-					placeholder="Search projects"
-					value={search}
-					onInput={e => updateSearch((e.target as HTMLInputElement).value)}
-				/>
+		<div>
+			<div className="projects-toolbar">
 				<FilterGroup
 					name="project-type"
 					legend="Type"
@@ -151,40 +146,51 @@ export const ProjectList = () => {
 					options={typeOptions}
 					selected={selectedType}
 					onSelect={selectType}
-					variant="sidebar"
+				/>
+				<label className="visually-hidden" htmlFor="project-search">
+					Search projects
+				</label>
+				<input
+					id="project-search"
+					type="search"
+					className="projects-search"
+					placeholder="Search projects"
+					value={search}
+					onInput={e => updateSearch((e.target as HTMLInputElement).value)}
 				/>
 			</div>
 
-			<div id="project-results" className="projects-results" ref={resultsRef}>
+			<div id="project-results" className="projects-results">
 				<p className="visually-hidden" role="status" aria-live="polite">
 					{announcement}
 				</p>
-				{groups.map(group => (
-					<section
-						key={group.type}
-						className={`project-group${phoneExtraClass(group.start, PHONE_PREVIEW, showAll)}`}
-						aria-labelledby={`project-group-${group.type}`}
-					>
-						<h3 id={`project-group-${group.type}`} className="project-group-heading">
-							{groupLabel(group.type)}
-							<span aria-hidden="true"> · {group.items.length}</span>
-						</h3>
-						<div className="project-group-list">
-							{group.items.map((project, index) => (
-								<ProjectCard
-									key={project.id}
-									project={project}
-									expanded={expandedIds.has(project.id)}
-									onToggle={toggleExpanded}
-									className={phoneExtraClass(group.start + index, PHONE_PREVIEW, showAll)}
-								/>
-							))}
-						</div>
-					</section>
-				))}
-				{shownCount > PHONE_PREVIEW && (
+				{featured && <ProjectFeatured key={featured.id} project={featured} />}
+				{gridProjects.length > 0 && (
+					<div className="projects-grid">
+						{gridProjects.map(project => (
+							<ProjectCard
+								key={project.id}
+								project={project}
+								expanded={expandedIds.has(project.id)}
+								onToggle={toggleExpanded}
+							/>
+						))}
+					</div>
+				)}
+				{shownRows.length > 0 && (
+					<div className="projects-rows">
+						{shownRows.map(project => (
+							<ProjectRow
+								key={project.id}
+								project={project}
+								expanded={expandedIds.has(project.id)}
+								onToggle={toggleExpanded}
+							/>
+						))}
+					</div>
+				)}
+				{rowProjects.length > ROW_PREVIEW && (
 					<ShowAllToggle
-						phoneOnly
 						expanded={showAll}
 						total={shownCount}
 						noun="projects"
