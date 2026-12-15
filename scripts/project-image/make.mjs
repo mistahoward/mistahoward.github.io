@@ -115,6 +115,7 @@ img { display: block; }
 	position: absolute; left: 90px; top: 110px; overflow: hidden; width: 1280px; border-radius: 14px; background: #1f2937;
 	box-shadow: 0 0 0 1px rgb(0 0 0 / 35%), 0 50px 70px -18px rgb(67 20 7 / 55%), 0 18px 30px -8px rgb(67 20 7 / 40%);
 }
+.window:only-child { left: 160px; top: 100px; }
 .toolbar { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 18px; }
 .toolbar i { width: 13px; height: 13px; border-radius: 50%; background: #4b5563; }
 .window img { width: 1280px; height: 756px; }
