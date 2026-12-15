@@ -2,12 +2,17 @@
 
 .blogs-section {
 	text-align: left;
-	padding: 4rem 1.25rem;
 }
 
+// The side padding counts toward the 75rem, so the edges line up with the other sections.
 .blogs-wrap {
 	max-width: 75rem;
 	margin: 0 auto;
+	padding: 4rem 2rem;
+
+	@media (width < 576px) {
+		padding: 4rem 1.25rem;
+	}
 }
 
 // Header: kicker, title, subtitle, and the search box.
@@ -249,7 +254,7 @@
 // DESKTOP: the index layout.
 
 @media (width >= 992px) {
-	.blogs-section {
+	.blogs-wrap {
 		padding: 6rem 2rem;
 	}
 
