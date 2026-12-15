@@ -49,7 +49,12 @@ export const postNumbers = (posts: BlogPost[]): Map<number, number> => {
 	return numbers;
 };
 
-// "All" plus one option per distinct tag with its post count: most posts first,
+// A tag becomes a topic tab once this many posts share it, and only the biggest few do.
+// The rest still show on their posts and still match the search box.
+const MIN_TOPIC_POSTS = 2;
+const MAX_TOPICS = 6;
+
+// "All" plus the shared tags with their post counts: most posts first,
 // then alphabetical by label, case-insensitive.
 export const topicOptions = (posts: BlogPost[]): FilterOption[] => {
 	const counts = new Map<string, number>();
@@ -59,8 +64,10 @@ export const topicOptions = (posts: BlogPost[]): FilterOption[] => {
 	return [
 		{ value: "all", label: "All", count: posts.length },
 		...[...counts.entries()]
+			.filter(([, count]) => count >= MIN_TOPIC_POSTS)
 			.map(([label, count]) => ({ value: label, label, count }))
-			.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { sensitivity: "base" })),
+			.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { sensitivity: "base" }))
+			.slice(0, MAX_TOPICS),
 	];
 };
 

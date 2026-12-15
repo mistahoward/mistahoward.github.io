@@ -128,8 +128,7 @@ export const Blogs = () => {
 					options={topics}
 					selected={topic}
 					onSelect={handleTopicSelect}
-					variant="pills"
-					compact
+					variant="tabs"
 				/>
 
 				{hasFilters && (
@@ -176,13 +175,15 @@ export const Blogs = () => {
 													</a>
 												</h3>
 												<p className="blogs-excerpt">{shortExcerpt(post)}</p>
-												<ul className="tech-chip-list blogs-tags" aria-label="Topics">
-													{(post.tags ?? []).map(tag => (
-														<li key={tag} className={`tech-chip${tag === topic ? " blogs-tag--match" : ""}`}>
-															{tag}
-														</li>
-													))}
-												</ul>
+												{post.tags?.length > 0 && (
+													<ul className="topic-list blogs-tags" aria-label="Topics">
+														{post.tags.map(tag => (
+															<li key={tag} className={tag === topic ? "topic-match" : undefined}>
+																{tag}
+															</li>
+														))}
+													</ul>
+												)}
 												<span className="blogs-readmore" aria-hidden="true">
 													Read the post →
 												</span>
