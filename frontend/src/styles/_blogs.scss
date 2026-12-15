@@ -76,15 +76,12 @@
 	}
 }
 
-// Space the topic pills from what follows.
-.blogs-section .filter-group {
-	margin-bottom: 1.5rem;
-}
+// The "Clear" line under the topic tabs, when a filter is on.
 
 .blogs-status {
 	font-size: 0.9375rem;
 	color: var(--bs-secondary-color);
-	margin: 0 0 1rem;
+	margin: 0.5rem 0 0;
 }
 
 .blogs-clear {
@@ -179,13 +176,6 @@
 	margin-top: 0.75rem;
 }
 
-.tech-chip.blogs-tag--match {
-	background: var(--bs-primary-bg-subtle);
-	border-color: var(--bs-primary-border-subtle);
-	color: var(--bs-primary-text-emphasis);
-	font-weight: 600;
-}
-
 .blogs-arrow {
 	transition: transform 0.15s ease;
 }
@@ -276,10 +266,6 @@
 
 	.blogs-num {
 		display: none;
-	}
-
-	.blogs-list {
-		border-top: 2px solid var(--bs-primary);
 	}
 
 	// The lead post: title on the left, excerpt and tags on the right.
