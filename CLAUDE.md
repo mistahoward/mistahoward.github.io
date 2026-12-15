@@ -64,15 +64,15 @@ The icons come from `react-icons` (5.5). In `frontend/src/utils/iconMap.ts`, imp
 Every project image uses the same style (Jay, 2026-12-15), so the Projects section reads as one set. Make it with `scripts/project-image/make.mjs`, never by hand or with another mockup tool:
 
 ```
-node scripts/project-image/make.mjs --front today.png --back detail.png --time 4:36 --out project.png
 node scripts/project-image/make.mjs --desktop board.png --front phone.png --time 4:36 --out project.png
+node scripts/project-image/make.mjs --front today.png --back detail.png --time 4:36 --out project.png
 ```
 
 It uses Playwright from `testing/`, so run `npm install` and `npx playwright install chromium` there once.
 
 - **Size:** 1600 × 1000 PNG. The featured card shows images at 16:10, so nothing is cropped there. An opened card that isn't featured shows only a wide strip from the middle, so keep the subject near the center.
 - **Background:** the script's orange glow, `#fdba74` to `#f97316` to `#ea6a0c`. It's the same for every project, whatever that project's own colors are. No text, logos or extra shapes on it.
-- **Layout:** for a project used on phones, two phones: the everyday screen in front, tilted 3° left, and the most striking screen behind it, tilted 5° right. Both run off the bottom edge. For a desktop project, one browser window, with a phone in front if it has a phone layout. A project with no screen to show gets no image: the card has its own panel for that.
+- **Layout:** a project with both a desktop and a phone layout gets one browser window with a phone in front of it: the everyday screen in the window, and the most striking screen on the phone. A phone-only project gets two phones: the everyday screen in front, tilted 3° left, and the most striking one behind it, tilted 5° right. A desktop-only project gets the browser window alone, centered. Phones run off the bottom edge. A project with no screen to show gets no image: the card has its own panel for that.
 - **The phone has to look like a phone, not a picture with a border.** The script draws the even bezel, the matching corner curves, the metal rim, the side buttons, the camera cutout, the status bar and the home bar. The status bar and home bar take their colors from the top and bottom edges of the screenshot.
 - **Screenshots:** real screens from the running app, never drawings. Phone screens are captured with a 390 × 756 viewport at 3x, which leaves room for the two bars, and desktop screens with a 1280 × 756 viewport at 2x. The script refuses any other shape. Both screens use the same theme, and `--time` has to fit the times shown on them.
 - **Content:** made-up people and data, never a real person's name, home, health, money or work data, and no secrets. Show the app partway through use, not empty.
