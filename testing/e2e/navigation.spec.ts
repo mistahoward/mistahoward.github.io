@@ -93,6 +93,23 @@ test.describe("Navigation", () => {
 		);
 	});
 
+	test("every Resume link downloads the PDF and stays on the page", async ({ page }) => {
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const links = page.locator('a[href="/resume.pdf"]').and(page.locator(":visible"));
+		await expect(page.locator("#contact").getByRole("link", { name: "Resume (PDF)" })).toBeVisible();
+		const count = await links.count();
+		expect(count).toBeGreaterThanOrEqual(3);
+
+		for (let i = 0; i < count; i++) {
+			const download = page.waitForEvent("download");
+			await links.nth(i).click();
+			expect((await download).suggestedFilename()).toBe("Jay-Howard-Resume.pdf");
+			await expect(page).toHaveURL("/");
+		}
+	});
+
 	test("should toggle theme correctly", async ({ page }) => {
 		await page.goto("/");
 

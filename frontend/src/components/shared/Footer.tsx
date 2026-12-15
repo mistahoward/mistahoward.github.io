@@ -1,3 +1,5 @@
+import { ResumeLink } from "./ResumeLink";
+
 export const Footer = () => {
 	const year = new Date().getFullYear();
 
@@ -13,17 +15,10 @@ export const Footer = () => {
 						<a className="footer-pill footer-pill-filled" href="mailto:me@jayhoward.dev">
 							Email me
 						</a>
-						<a
-							className="footer-pill"
-							href="https://linkedin.com/in/jalexhoward"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
+						<a className="footer-pill" href="https://linkedin.com/in/jalexhoward" target="_blank" rel="noopener noreferrer">
 							LinkedIn
 						</a>
-						<a className="footer-pill" href="/resume.pdf" download="Jay-Howard-Resume.pdf">
-							Resume (PDF)
-						</a>
+						<ResumeLink className="footer-pill">Resume (PDF)</ResumeLink>
 					</div>
 				</div>
 			</section>
@@ -32,9 +27,7 @@ export const Footer = () => {
 				<div className="footer-bar-inner">
 					<div className="footer-bar-left">
 						<span className="footer-bar-brand">J.H</span>
-						<span className="footer-bar-copy">
-							&copy; {year} Jay Howard &middot; Built with Preact on Cloudflare
-						</span>
+						<span className="footer-bar-copy">&copy; {year} Jay Howard &middot; Built with Preact on Cloudflare</span>
 					</div>
 					<nav className="footer-bar-links" aria-label="Footer">
 						<a href="https://github.com/mistahoward" target="_blank" rel="noopener noreferrer">

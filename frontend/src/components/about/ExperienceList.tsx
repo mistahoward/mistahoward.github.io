@@ -6,6 +6,7 @@ import { LoadingSpinner, formatMonthYear, parseDate } from "../../utils/ui";
 import { splitTechnologies } from "../../utils/technologies";
 import { TechChips } from "../shared/TechChips";
 import { ShowAllToggle, phoneExtraClass } from "../shared/ShowAllToggle";
+import { ResumeLink } from "../shared/ResumeLink";
 
 const TECH_PREVIEW = 6;
 // Phones show the latest roles, then "Show all".
@@ -170,12 +171,12 @@ export const ExperienceList = () => {
 			<div className="experience-footer">
 				<span>Want the full picture?</span>
 				<div className="experience-footer-links">
-					<a href="/resume.pdf" download="Jay-Howard-Resume.pdf" className="about-button about-button--primary">
+					<ResumeLink className="about-button about-button--primary">
 						<span className="about-button-icon" aria-hidden="true">
 							<FaDownload />
 						</span>
 						Resume (PDF)
-					</a>
+					</ResumeLink>
 					<a href="https://www.linkedin.com/in/jalexhoward/" target="_blank" rel="noopener noreferrer" className="about-button">
 						LinkedIn
 						<span className="visually-hidden">, opens in a new tab</span>

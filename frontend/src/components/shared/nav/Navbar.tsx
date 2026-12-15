@@ -3,6 +3,7 @@ import { route } from "preact-router";
 import { ThemeToggle } from "./ThemeToggle";
 import type { NavItem } from "../../../types/navbar.types";
 import { updatePageTitle } from "../../../utils/title";
+import { ResumeLink } from "../ResumeLink";
 
 const navItems: NavItem[] = [
 	{ id: "about", label: "About" },
@@ -153,9 +154,9 @@ export const Navbar = () => {
 
 				<div className="navbar-actions d-none d-sm-flex">
 					<ThemeToggle />
-					<a className="navbar-resume" href="/resume.pdf" download="Jay-Howard-Resume.pdf">
+					<ResumeLink className="navbar-resume">
 						Resume
-					</a>
+					</ResumeLink>
 				</div>
 
 				<div className="navbar-mobile-controls d-sm-none">
@@ -180,9 +181,9 @@ export const Navbar = () => {
 							<a className="navbar-mobile-action navbar-mobile-action--primary" href="mailto:me@jayhoward.dev">
 								Email me
 							</a>
-							<a className="navbar-mobile-action" href="/resume.pdf" download="Jay-Howard-Resume.pdf">
+							<ResumeLink className="navbar-mobile-action">
 								Resume
-							</a>
+							</ResumeLink>
 						</div>
 					</div>
 				)}

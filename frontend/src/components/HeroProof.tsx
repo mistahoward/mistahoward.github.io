@@ -2,6 +2,7 @@ import { FaRegEnvelope } from "react-icons/fa";
 import { LuFileUser, LuGithub, LuLinkedin } from "react-icons/lu";
 import { Testimonial } from "../types/testimonials-list.types";
 import { initials } from "./about/Testimonials";
+import { ResumeLink } from "./shared/ResumeLink";
 
 // Smooth-scrolls to a section id, but jumps instantly for people who asked for reduced motion.
 export const scrollToSection = (id: string) => {
@@ -36,7 +37,8 @@ export const HeroProof = ({ testimonials }: { testimonials: Testimonial[] }) => 
 						))}
 					</span>
 					<span className="hero-proof-vouched-text">
-						Vouched for by <strong>
+						Vouched for by{" "}
+						<strong>
 							{testimonials.length} {testimonials.length === 1 ? "coworker" : "coworkers"}
 						</strong>{" "}
 						<span className="hero-proof-arrow" aria-hidden="true">
@@ -67,9 +69,9 @@ export const HeroProof = ({ testimonials }: { testimonials: Testimonial[] }) => 
 				<a href="mailto:me@jayhoward.dev" aria-label="Email" className="hero-proof-link">
 					<FaRegEnvelope />
 				</a>
-				<a href="/resume.pdf" download="Jay-Howard-Resume.pdf" aria-label="Resume (PDF)" className="hero-proof-link">
+				<ResumeLink aria-label="Resume (PDF)" className="hero-proof-link">
 					<LuFileUser />
-				</a>
+				</ResumeLink>
 			</div>
 		</div>
 	);
