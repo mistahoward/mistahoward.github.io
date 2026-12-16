@@ -118,6 +118,9 @@ const mockProjects = async (page: Page, projects: object[] = PROJECTS) => {
 	await page.route("**/example.com/**", route => route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG }));
 };
 
+// The same projects with some picked by hand in the admin panel, by name and time.
+const withPicks = (byName: Record<string, string>) => PROJECTS.map(project => ({ ...project, featuredAt: byName[project.name] ?? null }));
+
 const RESULTS = "90% | faster page loads\n40+ | unit tests\nLive | uptime updates";
 
 // The same projects with highlights added by name, and optionally with no images.
@@ -402,6 +405,41 @@ test.describe("Projects", () => {
 		await expect(page.locator("#projects #project-results")).toHaveCSS("overflow-y", "visible");
 	});
 
+	test("a picked project is featured even when older and with nothing to show", async ({ page }) => {
+		await mockProjects(page, withPicks({ "Jasper Journal": "2025-09-01T10:00:00.000Z" }));
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const featured = page.locator("#projects .project-featured");
+		await expect(featured.getByRole("heading", { level: 3, name: "Jasper Journal" })).toBeVisible();
+
+		// No professional project is picked, so that filter still chooses for itself.
+		await page.locator("#projects .filter-option", { hasText: "Professional" }).click();
+		await expect(featured.getByRole("heading", { level: 3, name: "Alpha Board" })).toBeVisible();
+
+		// Search only features a project with something to show, picked or not.
+		await page.locator("#projects .filter-option", { hasText: "All" }).click();
+		await page.locator("#project-search").fill("Jasper Journal");
+		await expect(page.locator("#projects .project-card", { hasText: "Jasper Journal" })).toBeVisible();
+		await expect(featured).toHaveCount(0);
+	});
+
+	test("each type's filter is led by its own pick, and All by the latest one", async ({ page }) => {
+		await mockProjects(
+			page,
+			withPicks({ "Harbor Hub": "2025-09-01T10:00:00.000Z", "Beacon API": "2025-09-02T10:00:00.000Z" })
+		);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const featured = page.locator("#projects .project-featured");
+		await expect(featured.getByRole("heading", { level: 3, name: "Beacon API" })).toBeVisible();
+		await page.locator("#projects .filter-option", { hasText: "Personal" }).click();
+		await expect(featured.getByRole("heading", { level: 3, name: "Harbor Hub" })).toBeVisible();
+		await page.locator("#projects .filter-option", { hasText: "Professional" }).click();
+		await expect(featured.getByRole("heading", { level: 3, name: "Beacon API" })).toBeVisible();
+	});
+
 	test("on phones the page does not scroll sideways", async ({ page }) => {
 		await mockProjects(page);
 		await page.setViewportSize(MOBILE_VIEWPORT);
@@ -413,5 +451,119 @@ test.describe("Projects", () => {
 			innerWidth: window.innerWidth,
 		}));
 		expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+	});
+
+	test("a click anywhere on a grid card opens it, and on its text closes it", async ({ page }) => {
+		await mockProjects(page);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const card = page.locator("#projects .projects-grid .project-card", { hasText: "Alpha Board" });
+		await expect(card).toHaveClass(/is-clickable/);
+
+		await card.getByRole("heading", { level: 3, name: "Alpha Board" }).click();
+		await expect(card).toHaveClass(/is-expanded/);
+
+		await card.getByText("It also exports a weekly summary email").click();
+		await expect(card).not.toHaveClass(/is-expanded/);
+	});
+
+	test("a click anywhere on the featured card opens and closes it", async ({ page }) => {
+		// A second paragraph, so the card always has more to show however the first one wraps.
+		await mockProjects(
+			page,
+			PROJECTS.map(project => ({ ...project, description: `${project.description}\n\nA second paragraph.` }))
+		);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const featured = page.locator("#projects .project-featured");
+		await expect(featured).toHaveClass(/is-clickable/);
+		const title = featured.getByRole("heading", { level: 3, name: "Delta Dashboard" });
+
+		await title.click();
+		await expect(featured.getByRole("button", { name: "Show less about Delta Dashboard" })).toBeVisible();
+
+		await title.click();
+		await expect(featured.getByRole("button", { name: "Read more about Delta Dashboard" })).toBeVisible();
+	});
+
+	test("the Read more button still toggles once, not twice", async ({ page }) => {
+		await mockProjects(page);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const card = page.locator("#projects .projects-grid .project-card", { hasText: "Echo Engine" });
+		await card.getByRole("button", { name: "Read more about Echo Engine" }).click();
+		await expect(card).toHaveClass(/is-expanded/);
+		await expect(card.getByRole("button", { name: "Show less about Echo Engine" })).toBeVisible();
+	});
+
+	test("a click on a link inside a card does only its own job", async ({ page }) => {
+		await mockProjects(page);
+		// The link opens a new tab; keep that tab from loading anything.
+		await page.context().route("https://github.com/**", route => route.abort());
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const card = page.locator("#projects .projects-grid .project-card", { hasText: "Echo Engine" });
+		await expect(card).toHaveClass(/is-clickable/);
+		await card.getByRole("link", { name: /GitHub/ }).click();
+		await expect(card).not.toHaveClass(/is-expanded/);
+	});
+
+	test("dragging out a text selection in an open card leaves it open", async ({ page }) => {
+		await mockProjects(page);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const card = page.locator("#projects .projects-grid .project-card", { hasText: "Alpha Board" });
+		await card.getByRole("button", { name: "Read more about Alpha Board" }).click();
+		await expect(card).toHaveClass(/is-expanded/);
+
+		const box = (await card.locator(".project-description").boundingBox())!;
+		await page.mouse.move(box.x + 4, box.y + 4);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width - 4, box.y + 4, { steps: 5 });
+		await page.mouse.up();
+
+		expect(await page.evaluate(() => String(window.getSelection()))).not.toBe("");
+		await expect(card).toHaveClass(/is-expanded/);
+	});
+
+	test("clicking the text inside an opened row closes it", async ({ page }) => {
+		await mockProjects(page);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		const row = page.locator("#projects .project-row-item", { hasText: "Harbor Hub" });
+		const rowButton = row.getByRole("button", { name: /Harbor Hub/ });
+		await rowButton.click();
+		await expect(rowButton).toHaveAttribute("aria-expanded", "true");
+
+		await row.getByText("Reminder emails go out each Sunday night").click();
+		await expect(rowButton).toHaveAttribute("aria-expanded", "false");
+	});
+
+	test("a card with nothing more to show gets no is-clickable class", async ({ page }) => {
+		await mockProjects(
+			page,
+			PROJECTS.map(project => ({
+				...project,
+				description: "One short line.",
+				imageUrl: "",
+				githubUrl: "",
+				highlights: null,
+			}))
+		);
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.goto("/");
+
+		await expect(page.locator("#projects .project-featured")).not.toHaveClass(/is-clickable/);
+		const cards = page.locator("#projects .projects-grid > .project-card");
+		await expect(cards).toHaveCount(3);
+		for (const card of await cards.all()) {
+			await expect(card).not.toHaveClass(/is-clickable/);
+		}
 	});
 });

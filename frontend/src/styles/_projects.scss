@@ -66,6 +66,10 @@
 		@include orange-underline;
 	}
 
+	&.is-clickable {
+		cursor: pointer;
+	}
+
 	@media (width < 576px) {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -436,6 +440,10 @@
 
 	&:hover .project-title {
 		@include orange-underline;
+	}
+
+	&.is-clickable {
+		cursor: pointer;
 	}
 }
 

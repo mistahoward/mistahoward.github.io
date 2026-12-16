@@ -1,6 +1,7 @@
 import { useRef, useState } from "preact/hooks";
 import { FaChevronDown } from "react-icons/fa";
 import { Project } from "../../types/data-manager.types";
+import { cardClick } from "../../utils/cardClick";
 import { parseHighlights } from "../../utils/highlights";
 import { holdScroll } from "../../utils/holdScroll";
 import { renderIcon } from "../../utils/iconMap";
@@ -38,6 +39,12 @@ export const ProjectFeatured = ({ project }: ProjectFeaturedProps) => {
 		.slice(0, PANEL_ICON_COUNT);
 	const hasMore = expanded || clamped || paragraphs.length > 1 || hiddenTechCount > 0;
 
+	// One toggle for the button and for a click anywhere on the card.
+	const toggle = () => {
+		holdScroll();
+		setExpanded(!expanded);
+	};
+
 	const withoutImage =
 		highlights.length > 0 ? (
 			<ProjectHighlights highlights={highlights} variant="hero" />
@@ -52,7 +59,12 @@ export const ProjectFeatured = ({ project }: ProjectFeaturedProps) => {
 		);
 
 	return (
-		<article ref={cardRef} className="project-featured" aria-labelledby="project-featured-title">
+		<article
+			ref={cardRef}
+			className={`project-featured${hasMore ? " is-clickable" : ""}`}
+			aria-labelledby="project-featured-title"
+			onClick={hasMore ? cardClick(toggle) : undefined}
+		>
 			{project.imageUrl ? (
 				<ProjectImage
 					key={project.imageUrl}
@@ -90,10 +102,7 @@ export const ProjectFeatured = ({ project }: ProjectFeaturedProps) => {
 						className="project-toggle"
 						aria-expanded={expanded}
 						aria-controls="project-featured-details"
-						onClick={() => {
-							holdScroll();
-							setExpanded(!expanded);
-						}}
+						onClick={toggle}
 					>
 						{expanded ? "Show less" : "Read more"}
 						<span className="visually-hidden"> about {project.name}</span>
