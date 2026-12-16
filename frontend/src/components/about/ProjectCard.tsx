@@ -7,6 +7,7 @@ import { useReturnOnCollapse } from "../../utils/useReturnOnCollapse";
 import { TechChips } from "../shared/TechChips";
 import { ProjectBadges } from "./ProjectBadges";
 import { ProjectHighlights } from "./ProjectHighlights";
+import { ProjectImage } from "./ProjectImage";
 
 const PREVIEW_TECH_COUNT = 3;
 
@@ -95,7 +96,9 @@ export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow
 			</div>
 
 			<div id={detailsId} className="project-card-body">
-				{expanded && project.imageUrl && <img src={project.imageUrl} alt={project.name} className="project-image" />}
+				{expanded && project.imageUrl && (
+					<ProjectImage key={project.imageUrl} src={project.imageUrl} alt={project.name} className="project-image" />
+				)}
 				{expanded && highlights.length > 0 && <ProjectHighlights highlights={highlights} variant="inline" />}
 				{paragraphs.length > 0 && (
 					<div className="project-description">
@@ -109,7 +112,7 @@ export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow
 					</div>
 				)}
 				{expanded && techs.length > 0 && (
-					<div>
+					<div className="project-tech">
 						<p id={techHeadingId} className="project-tech-heading">
 							Built with
 						</p>
