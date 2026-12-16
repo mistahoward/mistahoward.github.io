@@ -28,6 +28,23 @@ export const ProjectForm = ({ formData, setFormData, onSubmit, onCancel, editing
 					</select>
 				</div>
 			</div>
+			<div className="form-check mb-3">
+				<input
+					type="checkbox"
+					className="form-check-input"
+					checked={formData.featured}
+					onChange={e => setFormData({ ...formData, featured: (e.target as HTMLInputElement).checked })}
+					id="project-featured"
+					aria-describedby="project-featured-help"
+				/>
+				<label className="form-check-label" htmlFor="project-featured">
+					Feature this project
+				</label>
+				<div id="project-featured-help" className="form-text">
+					Puts it in the large card at the top of Projects. Each type has one, so this replaces the current one.{" "}
+					The one you picked last leads the All view.
+				</div>
+			</div>
 			<div className="mb-3">
 				<label className="form-label">Description</label>
 				<textarea

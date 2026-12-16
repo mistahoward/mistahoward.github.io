@@ -7,6 +7,7 @@ export const getInitialProjectForm = () => ({
 	liveUrl: "",
 	imageUrl: "",
 	highlights: "",
+	featured: false,
 	nugetPackageId: "",
 });
 

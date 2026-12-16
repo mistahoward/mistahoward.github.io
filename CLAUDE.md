@@ -33,6 +33,7 @@ When content needs to change, write out the values for Jay to paste into the adm
 - **New Pet Dex pets:** `/petdex-entry` (`.claude/skills/petdex-entry/`) writes every field for the admin form and the image prompt for the pet's pixel sprite. Jay's original Gemini gem is saved next to it. Personality Traits and Special Abilities are quoted, comma-separated lists (`"One","Two"`, and a JSON array also works), each ability reads `"Move Name: what it does"`, and Stats is a JSON object of `hp`, `attack`, `defense` and `speed`. Sprites are 61–64px transparent PNGs facing left.
 - **Blog tags** become filter tabs once 2 or more published posts share them, 6 tabs at most (`topicOptions` in `frontend/src/utils/blogList.ts`). Other tags still show on their posts and match the search box.
 - **The admin lists use the same order as the site:** experience by start date and certifications by issue date, newest first.
+- **The admin project list filters by type** (All, Personal, Professional, Academic). "Add New Project" starts on the type being shown. The site's Projects section uses the same options, from `frontend/src/utils/projectTypes.ts`.
 - **Dates** are stored as plain `YYYY-MM-DD` text. Show them through `parseDate` or `formatDate` in `frontend/src/utils/ui.ts`, never `new Date(text)`. That reads the date as midnight UTC, which is the day before in US time zones.
 
 ## Project cards
@@ -43,16 +44,17 @@ These are the fields on the admin form's "Add New Project", and how a card shows
 | --- | --- |
 | **Name** (required) | The card's title. |
 | **Project Type** (required) | `personal`, `professional` or `academic`. The list runs professional, then personal, then academic, with no group headings. It shows as a small label on the card, and the filter buttons follow these types. |
+| **Feature this project** | A checkbox. The picked project is the large featured card at the top, even with no image or highlights. Each type has one pick, and picking another project of that type replaces it. "All" is led by whichever pick was made last. A view with no pick features one automatically (see Image URL). To make an older pick lead "All" again, untick it, save, then tick it and save. Stored as `featured_at`. |
 | **Description** | Plain text, and the line breaks show, so a blank line starts a new paragraph. A closed card shows only the first paragraph, cut to 3 lines (5 on the featured card), with a "Read more" button, so the first sentence or two has to carry the pitch. |
 | **GitHub URL** | Adds a GitHub button and a stars badge. Leave it blank for a private repo, which hides both. The column is `NOT NULL`, and the form sends an empty string. |
 | **Live URL** | Adds a "Live demo" link. |
 | **Technologies** | Comma-separated. Each entry is either a key from `iconMap` (`SiReact`, `FaPython`) or a label from `iconNameToLabel` (`React`, `Claude Code`), and either way it gets that icon. Case and spaces don't matter for a label. Anything else shows as plain text with no icon. A closed card shows the first 3 (5 on the featured card), then "+N". |
-| **Image URL** | Optional, and has to be a full URL. Make the image as Project images below says. The newest project with an image or highlights becomes the large featured card at the top, with the image cropped to fill. When nothing in the current filter has either, the newest project is featured anyway, with a panel of its technology icons where the image would be. Search results only feature a project with an image or highlights. On any other project the image shows only once the card is open. |
+| **Image URL** | Optional, and has to be a full URL. Make the image as Project images below says. When no project in the view is picked with "Feature this project", the newest one with an image or highlights is the large featured card at the top. When nothing in the current filter has either, the newest project is featured anyway, with a panel of its technology icons where the image would be. Search results only feature a project with an image or highlights. On any other project the image shows only once the card is open. |
 | **Highlights** | Optional, for work that can't be shown in a screenshot. Up to 3 results, one per line, as `90% \| performance increase`: a short result, a `\|`, then what it means. On the featured card they fill the image side, the first one largest, unless the project also has an image. On any other project they show only once the card is open. |
 | **NuGet Package ID** | Adds the package's version and download badges. |
 
-- **Layout:** the featured card, then 3 cards, then compact rows that open into the full card. An opened card takes the full width of the section, at the start of its row. 3 rows show until "Show all N projects" is pressed.
-- **Order:** newest first by `created_at` within each type (`routes/public.ts`), with no manual ordering. To put a card ahead of the others of its type, create it last.
+- **Layout:** the featured card, then 3 cards, then compact rows that open into the full card. A click anywhere on a card opens or closes it. An opened card takes the full width of the section, at the start of its row. 3 rows show until "Show all N projects" is pressed.
+- **Order:** newest first by `created_at` within each type (`routes/public.ts`), with no manual ordering apart from the featured card. To put a card ahead of the others of its type, create it last.
 - **Search** matches the name, the description and the technologies, by key or label.
 - **Experience entries** take Technologies the same way.
 

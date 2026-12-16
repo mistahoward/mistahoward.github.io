@@ -6,18 +6,12 @@ import { parseHighlights } from "../../utils/highlights";
 import { holdScroll } from "../../utils/holdScroll";
 import { splitTechnologies, techLabel } from "../../utils/technologies";
 import { useAnnouncement } from "../../utils/useAnnouncement";
+import { projectTypeOptions } from "../../utils/projectTypes";
 import { FilterGroup } from "../shared/FilterGroup";
 import { ShowAllToggle } from "../shared/ShowAllToggle";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectFeatured } from "./ProjectFeatured";
 import { ProjectRow } from "./ProjectRow";
-
-const TYPE_FILTERS = [
-	{ value: "all", label: "All" },
-	{ value: "personal", label: "Personal" },
-	{ value: "professional", label: "Professional" },
-	{ value: "academic", label: "Academic" },
-];
 
 // "All" lists professional work first. Any other type goes last, alphabetically.
 const GROUP_ORDER = ["professional", "personal", "academic"];
@@ -40,6 +34,13 @@ const matchesSearch = (project: Project, query: string) => {
 // createdAt is "YYYY-MM-DD...", so a plain string compare picks the newest without touching Date.
 const newest = (projects: Project[]) =>
 	projects.reduce<Project | undefined>((best, project) => (best && best.createdAt >= project.createdAt ? best : project), undefined);
+
+// The project featured by hand, or the latest one when "All" holds a pick from several types.
+const lastPicked = (projects: Project[]) =>
+	projects.reduce<Project | undefined>(
+		(best, project) => (project.featuredAt && project.featuredAt > (best?.featuredAt ?? "") ? project : best),
+		undefined
+	);
 
 const describeResults = (count: number, type: string, query: string) => {
 	const typeWord = type === "all" ? "" : `${type} `;
@@ -72,15 +73,7 @@ export const ProjectList = () => {
 	const query = search.trim();
 	const matches = useMemo(() => projects.filter(project => matchesSearch(project, query.toLowerCase())), [projects, query]);
 
-	const typeOptions = useMemo(
-		() =>
-			TYPE_FILTERS.map(({ value, label }) => ({
-				value,
-				label,
-				count: value === "all" ? matches.length : matches.filter(project => project.projectType.toLowerCase() === value).length,
-			})),
-		[matches]
-	);
+	const typeOptions = useMemo(() => projectTypeOptions(matches), [matches]);
 
 	// One flat list, grouped by type but without the group headings: professional first,
 	// then personal and academic, keeping the API's newest-first order inside each type.
@@ -92,11 +85,12 @@ export const ProjectList = () => {
 		[matches, selectedType]
 	);
 
-	// The featured card is the newest project with an image or highlights to show, or the newest of
-	// all when none has either, so the section always has a lead. Search results never fall back.
+	// The featured card is the project picked most recently in the admin panel. With no pick in view,
+	// it's the newest with an image or highlights to show, or the newest of all when none has either,
+	// so the section always has a lead. Search results only feature a project with something to show.
 	const featured = useMemo(() => {
 		const showable = ordered.filter(project => project.imageUrl || parseHighlights(project.highlights).length > 0);
-		return newest(showable.length || query ? showable : ordered);
+		return lastPicked(query ? showable : ordered) ?? newest(showable.length || query ? showable : ordered);
 	}, [ordered, query]);
 
 	const rest = useMemo(() => (featured ? ordered.filter(project => project.id !== featured.id) : ordered), [ordered, featured]);

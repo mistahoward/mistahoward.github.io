@@ -11,6 +11,8 @@ import {
 } from "../../../types/data-manager.types";
 import { fetchItems, createItem, updateItem, deleteItem, confirmDelete } from "../../../utils/crud";
 import { formatDate } from "../../../utils/ui";
+import { projectTypeOptions } from "../../../utils/projectTypes";
+import { FilterGroup } from "../../shared/FilterGroup";
 import { ManagerLayout } from "../shared/ManagerLayout";
 import { CertificationForm } from "../forms/CertificationForm";
 import {
@@ -47,6 +49,7 @@ export const DataManager = ({ lastFocusTime = 0, initialTab = "projects" }: Data
 	const [testimonialForm, setTestimonialForm] = useState(getInitialTestimonialForm());
 
 	const [testimonialTab, setTestimonialTab] = useState("needs_review");
+	const [projectTypeFilter, setProjectTypeFilter] = useState("all");
 
 	const fetchData = async () => {
 		try {
@@ -85,10 +88,16 @@ export const DataManager = ({ lastFocusTime = 0, initialTab = "projects" }: Data
 	const listed = <T extends { id: number }>(items: T[]): T[] =>
 		editingItem ? items.filter(item => item.id !== editingItem.id) : items;
 
+	const projectsOfType = projects.filter(
+		project => projectTypeFilter === "all" || project.projectType.toLowerCase() === projectTypeFilter
+	);
+
 	const handleCreate = () => {
 		setIsCreating(true);
 		setEditingItem(null);
 		resetForms();
+		// A new project starts on the type the list is showing.
+		if (projectTypeFilter !== "all") setProjectForm({ ...getInitialProjectForm(), projectType: projectTypeFilter });
 	};
 
 	const handleEdit = (item: any) => {
@@ -105,6 +114,7 @@ export const DataManager = ({ lastFocusTime = 0, initialTab = "projects" }: Data
 					liveUrl: item.liveUrl || "",
 					imageUrl: item.imageUrl || "",
 					highlights: item.highlights || "",
+					featured: !!item.featuredAt,
 					nugetPackageId: item.nugetPackageId || "",
 				});
 				break;
@@ -321,13 +331,31 @@ export const DataManager = ({ lastFocusTime = 0, initialTab = "projects" }: Data
 						case "projects":
 							return (
 								<div>
+									<div className="mb-3">
+										<FilterGroup
+											name="admin-project-type"
+											legend="Type"
+											noun={["project", "projects"]}
+											options={projectTypeOptions(projects)}
+											selected={projectTypeFilter}
+											onSelect={setProjectTypeFilter}
+										/>
+									</div>
+									{projects.length > 0 && projectsOfType.length === 0 && (
+										<p className="text-muted">No projects of this type.</p>
+									)}
 									<div className="d-flex flex-column gap-2">
-										{listed(projects).map(project => (
+										{listed(projectsOfType).map(project => (
 											<div key={project.id} className="card">
 												<div className="card-body">
 													<div className="d-flex justify-content-between align-items-start">
 														<div className="flex-grow-1">
-															<h5 className="card-title mb-1">{project.name}</h5>
+															<h5 className="card-title mb-1">
+																{project.name}
+																{project.featuredAt && (
+																	<span className="badge bg-primary ms-2">Featured</span>
+																)}
+															</h5>
 															<p className="text-muted small mb-2">
 																Type: {project.projectType}{" "}
 																{project.githubUrl && (

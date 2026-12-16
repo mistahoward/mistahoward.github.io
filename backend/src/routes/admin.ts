@@ -1,7 +1,7 @@
 import { Router } from 'itty-router';
 import { drizzle } from 'drizzle-orm/d1';
 import {
-	eq, desc, inArray, and, sum, sql,
+	eq, desc, inArray, and, sum, sql, ne,
 } from 'drizzle-orm';
 import {
 	blogPosts,
@@ -553,6 +553,14 @@ router.post('/api/admin/pets/upload-image', async (request: Request, env: Env) =
 
 // PROJECTS ADMIN ROUTES
 
+// One pick per project type: a newly featured project clears the pick from every other project
+// of the same type. Called after the project itself is saved, so a bad id clears nothing.
+const clearOtherFeatured = async (db: ReturnType<typeof drizzle>, type: string, keepId: number) => {
+	await db.update(projects)
+		.set({ featuredAt: null })
+		.where(and(eq(projects.projectType, type), ne(projects.id, keepId)));
+};
+
 // POST /admin/projects - Create new project
 router.post('/api/admin/projects', async (request: Request, env: Env) => {
 	const authCheck = requireAdmin(request, env);
@@ -568,6 +576,7 @@ router.post('/api/admin/projects', async (request: Request, env: Env) => {
 			liveUrl?: string;
 			imageUrl?: string;
 			highlights?: string;
+			featured?: boolean;
 			nugetPackageId?: string;
 		};
 		const db = drizzle(env.DB);
@@ -581,8 +590,11 @@ router.post('/api/admin/projects', async (request: Request, env: Env) => {
 			liveUrl: body.liveUrl,
 			imageUrl: body.imageUrl,
 			highlights: body.highlights,
+			featuredAt: body.featured ? new Date().toISOString() : null,
 			nugetPackageId: body.nugetPackageId,
 		}).returning();
+
+		if (body.featured) await clearOtherFeatured(db, body.projectType, newProject[0].id);
 
 		return successResponse(newProject[0], env, 201, request);
 	} catch (error) {
@@ -609,9 +621,17 @@ router.put('/api/admin/projects/:id', async (request: Request, env: Env, ctx: an
 			liveUrl?: string;
 			imageUrl?: string;
 			highlights?: string;
+			featured?: boolean;
 			nugetPackageId?: string;
 		};
 		const db = drizzle(env.DB);
+
+		// Already picked: keep its time, so saving another field never changes which pick is newest.
+		// A missing flag (an admin page opened before this existed) stays undefined: Drizzle skips it.
+		let featuredAt;
+		const now = new Date().toISOString();
+		if (body.featured === true) featuredAt = sql`COALESCE(${projects.featuredAt}, ${now})`;
+		else if (body.featured === false) featuredAt = null;
 
 		const updatedProject = await db.update(projects)
 			.set({
@@ -623,6 +643,7 @@ router.put('/api/admin/projects/:id', async (request: Request, env: Env, ctx: an
 				liveUrl: body.liveUrl,
 				imageUrl: body.imageUrl,
 				highlights: body.highlights,
+				featuredAt,
 				nugetPackageId: body.nugetPackageId,
 				updatedAt: new Date().toISOString(),
 			})
@@ -632,6 +653,9 @@ router.put('/api/admin/projects/:id', async (request: Request, env: Env, ctx: an
 		if (!updatedProject.length) {
 			return errorResponse('Project not found', env, 404, request);
 		}
+
+		const [saved] = updatedProject;
+		if (body.featured) await clearOtherFeatured(db, saved.projectType, saved.id);
 
 		return successResponse(updatedProject[0], env, 200, request);
 	} catch (error) {

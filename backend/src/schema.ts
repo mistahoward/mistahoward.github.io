@@ -24,6 +24,7 @@ export const projects = sqliteTable('Projects', {
 	liveUrl: text('live_url'),
 	imageUrl: text('image_url'),
 	highlights: text('highlights'), // Up to 3 results, one per line: "90% | performance increase"
+	featuredAt: text('featured_at'), // ISO time this project was picked as the featured card; null means not picked
 	nugetPackageId: text('nuget_package_id'), // Optional NuGet package ID for displaying version/downloads
 	createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 	updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),

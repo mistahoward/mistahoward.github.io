@@ -8,6 +8,7 @@ export interface Project {
 	liveUrl?: string;
 	imageUrl?: string;
 	highlights?: string | null;
+	featuredAt?: string | null;
 	nugetPackageId?: string;
 	createdAt: string;
 	updatedAt: string;
@@ -118,6 +119,7 @@ export type ProjectFormState = {
 	liveUrl: string;
 	imageUrl: string;
 	highlights: string;
+	featured: boolean;
 	nugetPackageId: string;
 };
 

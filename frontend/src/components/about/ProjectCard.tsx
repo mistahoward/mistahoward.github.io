@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { FaChevronDown, FaExternalLinkAlt } from "react-icons/fa";
 import { Project } from "../../types/data-manager.types";
+import { cardClick } from "../../utils/cardClick";
 import { parseHighlights } from "../../utils/highlights";
 import { splitTechnologies } from "../../utils/technologies";
 import { useReturnOnCollapse } from "../../utils/useReturnOnCollapse";
@@ -78,9 +79,16 @@ export const ProjectCard = ({ project, expanded, onToggle, className = "", inRow
 	const titleId = `project-${project.id}-title`;
 	const detailsId = `project-${project.id}-details`;
 	const techHeadingId = `project-${project.id}-tech`;
+	// Cards with nothing more to show get no click-to-toggle; opened rows close from anywhere.
+	const canToggle = hasDetails || inRow;
 
 	return (
-		<article ref={cardRef} className={`project-card${expanded ? " is-expanded" : ""}${className}`} aria-labelledby={titleId}>
+		<article
+			ref={cardRef}
+			className={`project-card${expanded ? " is-expanded" : ""}${canToggle ? " is-clickable" : ""}${className}`}
+			aria-labelledby={titleId}
+			onClick={canToggle ? cardClick(() => onToggle(project.id)) : undefined}
+		>
 			<div className="project-card-header">
 				<div className={inRow ? "visually-hidden" : undefined}>
 					<p className="project-type">{typeLabel(project.projectType)}</p>
