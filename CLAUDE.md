@@ -71,7 +71,7 @@ node scripts/project-image/make.mjs --front today.png --back detail.png --time 4
 
 It uses Playwright from `testing/`, so run `npm install` and `npx playwright install chromium` there once.
 
-- **Size:** 1600 × 1000 PNG. The featured card shows images at 16:10, so nothing is cropped there. An opened card that isn't featured shows only a wide strip from the middle, so keep the subject near the center.
+- **Size:** 1600 × 1000 PNG. The featured card shows images at 16:10, so nothing is cropped there. An opened card that isn't featured shows the whole image too.
 - **Background:** the script's orange glow, `#fdba74` to `#f97316` to `#ea6a0c`. It's the same for every project, whatever that project's own colors are. No text, logos or extra shapes on it.
 - **Layout:** a project with both a desktop and a phone layout gets one browser window with a phone in front of it: the everyday screen in the window, and the most striking screen on the phone. A phone-only project gets two phones: the everyday screen in front, tilted 3° left, and the most striking one behind it, tilted 5° right. A desktop-only project gets the browser window alone, centered. Phones run off the bottom edge. A project with no screen to show gets no image: the card has its own panel for that.
 - **The phone has to look like a phone, not a picture with a border.** The script draws the even bezel, the matching corner curves, the metal rim, the side buttons, the camera cutout, the status bar and the home bar. The status bar and home bar take their colors from the top and bottom edges of the screenshot.

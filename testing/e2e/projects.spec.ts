@@ -115,7 +115,7 @@ const mockProjects = async (page: Page, projects: object[] = PROJECTS) => {
 	await page.route("**/api/github/**", route => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
 	await page.route("**api.github.com/repos/**", route => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
 	await page.route("**azuresearch-usnc.nuget.org/**", route => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
-	await page.route("**example.com/**", route => route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG }));
+	await page.route("**/example.com/**", route => route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG }));
 };
 
 const RESULTS = "90% | faster page loads\n40+ | unit tests\nLive | uptime updates";
@@ -251,6 +251,52 @@ test.describe("Projects", () => {
 		await expect(featured.getByRole("heading", { level: 3, name: "Alpha Board" })).toBeVisible();
 		await expect(featured.locator(".project-featured-panel-icon")).toHaveCount(2);
 		await expect(featured.locator("img")).toHaveCount(0);
+	});
+
+	test("an opened card shows its whole image", async ({ page }) => {
+		await mockProjects(page);
+		const wide = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><rect width="1600" height="1000" fill="#f97316"/></svg>';
+		await page.route("**/example.com/**", route => route.fulfill({ status: 200, contentType: "image/svg+xml", body: wide }));
+
+		for (const width of [375, 1280]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto("/");
+			await page.locator("#projects").getByRole("button", { name: /Echo Engine/ }).first().click();
+
+			const image = page.locator("#projects .project-image");
+			await expect(image).toBeVisible();
+			await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(1600);
+			const box = (await image.boundingBox())!;
+			expect(box.width / box.height, `at ${width}px`).toBeCloseTo(1.6, 1);
+		}
+	});
+
+	test("an image that came back as a web page is asked for again, and left out if it fails twice", async ({ page }) => {
+		let deployed = true;
+		await mockProjects(page);
+		await page.route("**/example.com/**", route =>
+			deployed && route.request().url().includes("retry=")
+				? route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG })
+				: route.fulfill({ status: 200, contentType: "text/html", body: "<h1>Home</h1>" })
+		);
+		const open = () => page.locator("#projects").getByRole("button", { name: /Echo Engine/ }).first().click();
+		const image = page.locator("#projects .project-image");
+
+		await page.goto("/");
+		await open();
+		await expect(image).toHaveAttribute("src", /retry=/);
+		await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(1);
+
+		deployed = false;
+		await page.goto("/");
+		await open();
+		await expect(page.locator("#projects .project-card.is-expanded")).toBeVisible();
+		await expect(image).toHaveCount(0);
+
+		// The featured card shows its panel instead, so it has no hole.
+		await page.locator("#projects .project-featured").scrollIntoViewIfNeeded();
+		await expect(page.locator("#projects .project-featured-panel")).toBeVisible();
+		await expect(page.locator("#projects .project-featured-image")).toHaveCount(0);
 	});
 
 	test("an opened card takes its own row, stays put, and doesn't stretch the others", async ({ page }) => {

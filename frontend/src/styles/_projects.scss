@@ -518,17 +518,30 @@
 		gap: 1rem 2.5rem;
 	}
 
-	.project-card.is-expanded .project-image,
 	.project-card.is-expanded .project-highlights {
 		grid-column: 1 / -1;
 	}
+
+	// The image is as wide as the text under it, with the technologies beside it.
+	.project-card.is-expanded .project-card-body:has(> .project-image) {
+		> .project-image,
+		> .project-description {
+			grid-column: 1;
+		}
+
+		> .project-tech {
+			grid-column: 2;
+			grid-row: 1;
+		}
+	}
 }
 
+// Shown whole, never cropped.
 .project-image {
+	display: block;
 	width: 100%;
-	max-height: 12.5rem;
+	height: auto;
 	border-radius: 0.5rem;
-	object-fit: cover;
 }
 
 .project-card .project-description {
