@@ -67,6 +67,30 @@ export const scrollToElement = (element: HTMLElement) => {
 	window.scrollTo({ top, behavior: "smooth" });
 };
 
+// Scrolls to an element and keeps it there while the sections above it are still loading, since
+// each one pushes the rest of the page down as its content arrives. It lets go as soon as the
+// visitor does anything, or after 10 seconds. Returns a function that lets go early.
+export const scrollToElementAndHold = (element: HTMLElement): (() => void) => {
+	const userInputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+	const observer = new ResizeObserver(() => {
+		// The visitor has gone to another page.
+		if (!element.isConnected) release();
+		else scrollToElement(element);
+	});
+
+	const release = () => {
+		observer.disconnect();
+		clearTimeout(timer);
+		userInputs.forEach(type => window.removeEventListener(type, release));
+	};
+	const timer = setTimeout(release, 10000);
+
+	userInputs.forEach(type => window.addEventListener(type, release, { passive: true }));
+	scrollToElement(element);
+	observer.observe(document.body);
+	return release;
+};
+
 export const truncateText = (text: string, maxLength: number): string => {
 	if (text.length <= maxLength) return text;
 	return text.substring(0, maxLength) + "...";

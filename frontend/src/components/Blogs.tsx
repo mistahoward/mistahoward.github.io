@@ -35,25 +35,6 @@ export const Blogs = () => {
 			});
 	}, []);
 
-	// Handle scrolling to blogs section when navigating to /blogs
-	useEffect(() => {
-		if (!loading && window.location.pathname === "/blogs") {
-			// Small delay to ensure DOM is ready
-			setTimeout(() => {
-				const element = document.getElementById("blogs");
-				const navbar = document.querySelector<HTMLElement>(".custom-navbar");
-				if (element) {
-					const navbarHeight = navbar ? navbar.offsetHeight : 0;
-					const offset = navbarHeight + 8;
-					const rect = element.getBoundingClientRect();
-					const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-					const top = rect.top + scrollTop - offset;
-					window.scrollTo({ top, behavior: "smooth" });
-				}
-			}, 100);
-		}
-	}, [loading]);
-
 	const publishedPosts = useMemo(() => posts.filter(post => post.published), [posts]);
 
 	// Newest first by postTime.
