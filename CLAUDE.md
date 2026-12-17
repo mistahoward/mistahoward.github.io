@@ -109,7 +109,7 @@ From `backend/`:
 
 Both halves deploy by themselves when a commit lands on `main`. The setup lives in Cloudflare, not in this repo.
 
-- **Frontend:** Cloudflare Pages, project `portfolio-frontend`, serves jayhoward.dev. It builds a preview for every PR, and the Cloudflare bot posts the preview URL on the PR. Previews call the live Worker, so a PR that needs a new route shows an error there until that route is live.
+- **Frontend:** Cloudflare Pages, project `portfolio-frontend`, serves jayhoward.dev. It builds a preview for every PR, and the Cloudflare bot posts the preview URL on the PR. Preview builds don't have `VITE_API_URL` set (checked 2026-12-17), so every section that loads data shows an error there. To check a change with real content, build locally with `VITE_API_URL` set to the live Worker and serve it on port 5173.
 - **Worker:** Cloudflare Workers Builds deploys `portfolio-backend` at the same moment.
 - **GitHub Pages** also deploys on every push and serves `mistahoward.github.io`. That isn't the live site, so ignore it.
 
@@ -121,7 +121,7 @@ To check a deploy finished, look at the merge commit's checks (`gh api repos/mis
 
 Dependabot watches this repo (`.github/dependabot.yml`). It opens a PR as soon as there's a fix for a security warning, and one grouped PR a month for routine minor and patch updates, separately for the root and `testing/`. Major versions are left to do by hand.
 
-- **A merge deploys the live site,** so check a Dependabot PR's Cloudflare preview before merging it.
+- **A merge deploys the live site,** so check that a Dependabot PR's Cloudflare builds pass, and run the site locally for anything that ships, before merging it.
 - **Run `npm audit --omit=dev`** to see only the warnings in code that ships. The rest are in the build, lint and test tools.
 - **`drizzle-orm` and `drizzle-kit` have to sit in the same `node_modules`,** or `npm run db:generate` says "Please install latest version of drizzle-orm".
 
