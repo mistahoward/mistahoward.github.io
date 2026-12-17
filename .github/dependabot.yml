@@ -1,0 +1,41 @@
+# Security fixes open as soon as GitHub finds them. These are the routine updates on top:
+# one grouped PR a month for each folder, with major versions left to do by hand.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: fix
+    open-pull-requests-limit: 5
+    groups:
+      site-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      site-updates:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /testing
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: fix
+    open-pull-requests-limit: 5
+    groups:
+      testing-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      testing-updates:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

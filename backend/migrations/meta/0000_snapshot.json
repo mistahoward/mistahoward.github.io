@@ -1,8 +1,6 @@
 {
-  "version": "5",
+  "version": "6",
   "dialect": "sqlite",
-  "id": "840c4f63-7b59-4449-9d35-057effdade91",
-  "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "BlogPosts": {
       "name": "BlogPosts",
@@ -85,7 +83,8 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Experience": {
       "name": "Experience",
@@ -159,7 +158,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Pets": {
       "name": "Pets",
@@ -304,7 +304,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Projects": {
       "name": "Projects",
@@ -386,7 +387,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Skills": {
       "name": "Skills",
@@ -438,7 +440,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Testimonials": {
       "name": "Testimonials",
@@ -514,25 +517,28 @@
         "Testimonials_project_id_Projects_id_fk": {
           "name": "Testimonials_project_id_Projects_id_fk",
           "tableFrom": "Testimonials",
-          "tableTo": "Projects",
           "columnsFrom": [
             "project_id"
           ],
+          "tableTo": "Projects",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     }
   },
   "enums": {},
   "_meta": {
-    "schemas": {},
     "tables": {},
     "columns": {}
-  }
+  },
+  "id": "840c4f63-7b59-4449-9d35-057effdade91",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "views": {}
 }

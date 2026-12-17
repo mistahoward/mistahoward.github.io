@@ -9,11 +9,4 @@ export default defineConfig({
 	},
 	verbose: true,
 	strict: true,
-	// Generate migrations that work with D1
-	driver: "better-sqlite",
-	// Custom migration naming
-	migrations: {
-		prefix: "migration_",
-		table: "drizzle_migrations",
-	},
 }); 

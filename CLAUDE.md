@@ -117,6 +117,14 @@ Both halves deploy by themselves when a commit lands on `main`. The setup lives 
 
 To check a deploy finished, look at the merge commit's checks (`gh api repos/mistahoward/mistahoward.github.io/commits/<sha>/check-runs`). Then compare the `assets/index-*.js` bundle that jayhoward.dev serves with the one on the Pages preview. The live site can lag the green check by a minute.
 
+## Package updates
+
+Dependabot watches this repo (`.github/dependabot.yml`). It opens a PR as soon as there's a fix for a security warning, and one grouped PR a month for routine minor and patch updates, separately for the root and `testing/`. Major versions are left to do by hand.
+
+- **A merge deploys the live site,** so check a Dependabot PR's Cloudflare preview before merging it.
+- **Run `npm audit --omit=dev`** to see only the warnings in code that ships. The rest are in the build, lint and test tools.
+- **`drizzle-orm` and `drizzle-kit` have to sit in the same `node_modules`,** or `npm run db:generate` says "Please install latest version of drizzle-orm".
+
 ## Git
 
 - Branch from `main` and open a PR on GitHub. Branches use `content/`, `fix/` and `feat/` prefixes.
