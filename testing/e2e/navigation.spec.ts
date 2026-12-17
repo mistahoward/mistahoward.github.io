@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, Page } from "@playwright/test";
 
 // The desktop nav links are hidden below 576px, so tests that use them set a
 // desktop viewport first (the config also runs mobile device projects).
@@ -122,4 +122,81 @@ test.describe("Navigation", () => {
 		await themeToggle.click();
 		await expect(page.locator("html")).toHaveAttribute("data-bs-theme", "dark");
 	});
-});
+});
+
+// Opening a section's own link scrolls to it, and it has to stay there while the sections above
+// it load and push the page down.
+test.describe("Section links", () => {
+	const PROJECTS = Array.from({ length: 8 }, (_, i) => ({
+		id: i + 1,
+		name: `Project ${i + 1}`,
+		description: "A made-up project.",
+		projectType: "personal",
+		githubUrl: "",
+		technologies: "TypeScript",
+		createdAt: `2025-0${i + 1}-01 09:00:00`,
+		updatedAt: `2025-0${i + 1}-01 09:00:00`,
+	}));
+	const PROJECTS_DELAY = 2500;
+
+	test.beforeEach(async ({ page }) => {
+		const json = (body: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+		await page.setViewportSize(DESKTOP_VIEWPORT);
+		await page.route("**/api/**", route => route.fulfill(json([])));
+		await page.route("**/api/projects", async route => {
+			await new Promise(resolve => setTimeout(resolve, PROJECTS_DELAY));
+			await route.fulfill(json(PROJECTS));
+		});
+	});
+
+	// Just below the navbar, or as far down as the page goes for a short last section.
+	const expectAtSection = (page: Page, id: string) =>
+		expect
+			.poll(() =>
+				page.locator(`#${id}`).evaluate(element => {
+					const navbar = document.querySelector<HTMLElement>(".custom-navbar")!.offsetHeight;
+					const offBy = element.getBoundingClientRect().top - navbar - 8;
+					const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+					return Math.abs(offBy) <= 2 || (atBottom && offBy > 0);
+				})
+			)
+			.toBe(true);
+
+	for (const id of ["pet-dex", "blogs"]) {
+		test(`/${id} stays on its section after the projects above it load`, async ({ page }) => {
+			await page.goto(`/${id}`);
+			await expect(page.locator("#projects").getByText("Project 8").first()).toBeAttached();
+			await expectAtSection(page, id);
+		});
+	}
+
+	for (const viewport of [DESKTOP_VIEWPORT, MOBILE_VIEWPORT]) {
+		test(`clicking the current section's link again scrolls back to it at ${viewport.width}px`, async ({ page }) => {
+			await page.setViewportSize(viewport);
+			await page.goto("/pet-dex");
+			await expect(page.locator("#projects").getByText("Project 8").first()).toBeAttached();
+			await expectAtSection(page, "pet-dex");
+
+			await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+			if (viewport === MOBILE_VIEWPORT) await page.getByRole("button", { name: "Open menu" }).click();
+			await page
+				.getByRole("navigation", { name: "Main" })
+				.getByRole("button", { name: "Pet Dex", exact: true })
+				.click();
+			await expectAtSection(page, "pet-dex");
+		});
+	}
+
+	test("scrolling away before the page finishes loading isn't undone", async ({ page }) => {
+		await page.goto("/pet-dex");
+		await expectAtSection(page, "pet-dex");
+		// Near the edge, since the Pet Dex's own list scrolls under the pointer.
+		await page.mouse.move(10, 400);
+		await page.mouse.wheel(0, -5000);
+		await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+		await expect(page.locator("#projects").getByText("Project 8").first()).toBeAttached();
+		await page.waitForTimeout(500);
+		expect(await page.evaluate(() => window.scrollY)).toBe(0);
+	});
+});

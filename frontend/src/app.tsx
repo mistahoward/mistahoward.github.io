@@ -11,7 +11,7 @@ import { Blogs } from "./components/Blogs";
 import Router, { Route } from "preact-router";
 import { TestimonialSubmitPage } from "./components/about/TestimonialSubmitPage";
 import BlogPostPage from "./components/BlogPostPage";
-import { scrollToElement } from "./utils/ui";
+import { scrollToElementAndHold } from "./utils/ui";
 
 // Component to handle scrolling to sections based on route
 const SectionScroller = () => {
@@ -53,26 +53,25 @@ const SectionScroller = () => {
 		}
 
 		const sectionId = sectionMap[currentPath];
-		if (sectionId) {
-			console.log(`SectionScroller: Navigating to ${currentPath}, looking for section ${sectionId}`);
+		if (!sectionId) return;
 
-			// Wait longer for components to render, especially if they're loading data
-			const scrollToSection = () => {
-				const element = document.getElementById(sectionId);
+		let timer: ReturnType<typeof setTimeout>;
+		let release: (() => void) | undefined;
 
-				if (element) {
-					console.log(`SectionScroller: Found element, scrolling to ${sectionId}`);
-					scrollToElement(element);
-				} else {
-					console.log("SectionScroller: Element not found, retrying...");
-					// Retry after a longer delay
-					setTimeout(scrollToSection, 500);
-				}
-			};
+		const scrollToSection = () => {
+			const element = document.getElementById(sectionId);
 
-			// Initial delay, then retry if needed
-			setTimeout(scrollToSection, 200);
-		}
+			if (element) release = scrollToElementAndHold(element);
+			// Not rendered yet, so try again shortly.
+			else timer = setTimeout(scrollToSection, 500);
+		};
+
+		timer = setTimeout(scrollToSection, 200);
+
+		return () => {
+			clearTimeout(timer);
+			release?.();
+		};
 	}, [currentPath]);
 
 	return null;

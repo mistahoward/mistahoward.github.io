@@ -4,6 +4,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import type { NavItem } from "../../../types/navbar.types";
 import { updatePageTitle } from "../../../utils/title";
 import { ResumeLink } from "../ResumeLink";
+import { scrollToElementAndHold } from "../../../utils/ui";
 
 const navItems: NavItem[] = [
 	{ id: "about", label: "About" },
@@ -123,8 +124,16 @@ export const Navbar = () => {
 			return;
 		}
 
-		route(`/${item.id}`);
 		setMobileMenuOpen(false);
+
+		// Already on this section's route, so no route change will scroll to it (see SectionScroller).
+		if (window.location.pathname === `/${item.id}`) {
+			const section = document.getElementById(item.id);
+			if (section) scrollToElementAndHold(section);
+			return;
+		}
+
+		route(`/${item.id}`);
 	};
 
 	const renderNavLinks = (className: string) =>
