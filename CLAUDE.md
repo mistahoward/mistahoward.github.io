@@ -4,7 +4,7 @@ Jay's portfolio site: a Preact frontend and a Cloudflare Worker backend, with ev
 
 **This repo is public on GitHub** (`mistahoward/mistahoward.github.io`), and so is this file. Nothing private goes in it: no home-network addresses, nothing about the household, nothing about the job search.
 
-**The root `README.md` is out of date.** It describes a C# WebAssembly backend. The backend is TypeScript on Cloudflare Workers, as below.
+**The root `README.md` is for visitors**, in Jay's own voice: what the site is, what it's built with and how to run it locally. When a change here affects any of that, update it too. The details stay in this file.
 
 ## Layout
 
