@@ -20,7 +20,7 @@ testing/
 │   ├── setup.ts
 │   └── basic.test.ts
 ├── jest.config.js         # Frontend Jest configuration
-├── jest.config.backend.js # Backend Jest configuration
+├── jest.config.backend.cjs # Backend Jest configuration
 ├── playwright.config.ts   # Playwright E2E configuration
 ├── package.json           # Test dependencies and scripts
 ├── tsconfig.json          # TypeScript configuration

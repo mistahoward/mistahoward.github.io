@@ -57,7 +57,7 @@ mistahoward.github.io/
     ├── e2e/               # E2E test specs
     ├── setup/             # Shared test setup
     ├── jest.config.js     # Frontend Jest config
-    ├── jest.config.backend.js # Backend Jest config
+    ├── jest.config.backend.cjs # Backend Jest config
     ├── playwright.config.ts   # Playwright config
     └── package.json       # Test dependencies
 ```

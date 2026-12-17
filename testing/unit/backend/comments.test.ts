@@ -6,24 +6,6 @@ describe("Comments System", () => {
 		});
 	});
 
-	describe("User Role Assignment", () => {
-		it("should assign admin role to mistahoward GitHub username", () => {
-			const githubUsername = "mistahoward";
-			const isAdmin = githubUsername === "mistahoward";
-			const userRole = isAdmin ? "admin" : "user";
-
-			expect(userRole).toBe("admin");
-		});
-
-		it("should assign user role to other GitHub usernames", () => {
-			const githubUsername = "otheruser";
-			const isAdmin = githubUsername === "mistahoward";
-			const userRole = isAdmin ? "admin" : "user";
-
-			expect(userRole).toBe("user");
-		});
-	});
-
 	describe("Input Validation", () => {
 		it("should validate required fields for comment creation", () => {
 			const validComment = {

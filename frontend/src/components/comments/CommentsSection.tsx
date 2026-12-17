@@ -6,7 +6,6 @@ import { LoginButton } from "./LoginButton";
 import { LoadingSpinner } from "../../utils/ui";
 import { API_URL } from "../../utils/api";
 import { getIdToken } from "../../utils/firebase";
-import { getGitHubUsername } from "../../utils/firebase";
 import { Comment } from "../../types/comment-list.types";
 import { CommentsSectionProps } from "../../types/comments-section.types";
 
@@ -198,9 +197,6 @@ export const CommentsSection = ({ blogSlug }: CommentsSectionProps) => {
 				const token = await getIdToken();
 				if (!token) throw new Error("Not authenticated");
 
-				// Extract GitHub username from current user with API fallback
-				const githubUsername = user ? await getGitHubUsername(user) : "";
-
 				const response = await fetch(`${API_URL}/api/comments`, {
 					method: "POST",
 					headers: {
@@ -211,7 +207,6 @@ export const CommentsSection = ({ blogSlug }: CommentsSectionProps) => {
 						blogSlug,
 						content,
 						parentId,
-						githubUsername,
 					}),
 				});
 
@@ -226,7 +221,7 @@ export const CommentsSection = ({ blogSlug }: CommentsSectionProps) => {
 				throw err;
 			}
 		},
-		[blogSlug, user, fetchComments]
+		[blogSlug, fetchComments]
 	);
 
 	const updateComment = useCallback(async (commentId: string, content: string) => {
