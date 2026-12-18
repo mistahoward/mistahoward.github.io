@@ -1,8 +1,6 @@
 {
-  "version": "5",
+  "version": "6",
   "dialect": "sqlite",
-  "id": "747d5ea1-b085-4e63-98df-f2441cc122dc",
-  "prevId": "a6f78bd4-46f6-4fba-9b3b-f451f5ed8999",
   "tables": {
     "BlogPosts": {
       "name": "BlogPosts",
@@ -85,7 +83,8 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Certifications": {
       "name": "Certifications",
@@ -180,7 +179,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Experience": {
       "name": "Experience",
@@ -254,7 +254,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Pets": {
       "name": "Pets",
@@ -406,7 +407,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Projects": {
       "name": "Projects",
@@ -488,7 +490,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Skills": {
       "name": "Skills",
@@ -540,7 +543,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Testimonials": {
       "name": "Testimonials",
@@ -616,25 +620,28 @@
         "Testimonials_project_id_Projects_id_fk": {
           "name": "Testimonials_project_id_Projects_id_fk",
           "tableFrom": "Testimonials",
-          "tableTo": "Projects",
           "columnsFrom": [
             "project_id"
           ],
+          "tableTo": "Projects",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     }
   },
   "enums": {},
   "_meta": {
-    "schemas": {},
     "tables": {},
     "columns": {}
-  }
+  },
+  "id": "747d5ea1-b085-4e63-98df-f2441cc122dc",
+  "prevId": "a6f78bd4-46f6-4fba-9b3b-f451f5ed8999",
+  "views": {}
 }

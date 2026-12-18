@@ -1,8 +1,6 @@
 {
-  "version": "5",
+  "version": "6",
   "dialect": "sqlite",
-  "id": "40b90fe0-774b-46e3-b9f7-f5ab598c9984",
-  "prevId": "4c53ee71-2d7d-4e88-a5c8-f9d37a04f752",
   "tables": {
     "BlogPostTags": {
       "name": "BlogPostTags",
@@ -27,28 +25,28 @@
         "BlogPostTags_blog_post_id_BlogPosts_id_fk": {
           "name": "BlogPostTags_blog_post_id_BlogPosts_id_fk",
           "tableFrom": "BlogPostTags",
-          "tableTo": "BlogPosts",
           "columnsFrom": [
             "blog_post_id"
           ],
+          "tableTo": "BlogPosts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "BlogPostTags_tag_id_Tags_id_fk": {
           "name": "BlogPostTags_tag_id_Tags_id_fk",
           "tableFrom": "BlogPostTags",
-          "tableTo": "Tags",
           "columnsFrom": [
             "tag_id"
           ],
+          "tableTo": "Tags",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -60,7 +58,8 @@
           "name": "BlogPostTags_blog_post_id_tag_id_pk"
         }
       },
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "BlogPosts": {
       "name": "BlogPosts",
@@ -143,7 +142,8 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Certifications": {
       "name": "Certifications",
@@ -238,7 +238,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Comments": {
       "name": "Comments",
@@ -352,19 +353,20 @@
         "Comments_user_id_Users_id_fk": {
           "name": "Comments_user_id_Users_id_fk",
           "tableFrom": "Comments",
-          "tableTo": "Users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "Users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Experience": {
       "name": "Experience",
@@ -438,7 +440,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Pets": {
       "name": "Pets",
@@ -605,7 +608,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Projects": {
       "name": "Projects",
@@ -694,7 +698,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Skills": {
       "name": "Skills",
@@ -746,7 +751,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Tags": {
       "name": "Tags",
@@ -777,7 +783,8 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "TestimonialInvites": {
       "name": "TestimonialInvites",
@@ -852,7 +859,8 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Testimonials": {
       "name": "Testimonials",
@@ -926,7 +934,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Users": {
       "name": "Users",
@@ -1002,7 +1011,8 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Votes": {
       "name": "Votes",
@@ -1080,38 +1090,41 @@
         "Votes_comment_id_Comments_id_fk": {
           "name": "Votes_comment_id_Comments_id_fk",
           "tableFrom": "Votes",
-          "tableTo": "Comments",
           "columnsFrom": [
             "comment_id"
           ],
+          "tableTo": "Comments",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "Votes_user_id_Users_id_fk": {
           "name": "Votes_user_id_Users_id_fk",
           "tableFrom": "Votes",
-          "tableTo": "Users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "Users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     }
   },
   "enums": {},
   "_meta": {
-    "schemas": {},
     "tables": {},
     "columns": {}
-  }
+  },
+  "id": "40b90fe0-774b-46e3-b9f7-f5ab598c9984",
+  "prevId": "4c53ee71-2d7d-4e88-a5c8-f9d37a04f752",
+  "views": {}
 }

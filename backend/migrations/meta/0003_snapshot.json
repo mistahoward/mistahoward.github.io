@@ -1,8 +1,6 @@
 {
-  "version": "5",
+  "version": "6",
   "dialect": "sqlite",
-  "id": "f91a7805-105c-4bff-baf7-12852c6504a3",
-  "prevId": "747d5ea1-b085-4e63-98df-f2441cc122dc",
   "tables": {
     "BlogPosts": {
       "name": "BlogPosts",
@@ -85,7 +83,8 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Certifications": {
       "name": "Certifications",
@@ -180,7 +179,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Experience": {
       "name": "Experience",
@@ -254,7 +254,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Pets": {
       "name": "Pets",
@@ -413,7 +414,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Projects": {
       "name": "Projects",
@@ -495,7 +497,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Skills": {
       "name": "Skills",
@@ -547,7 +550,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "TestimonialInvites": {
       "name": "TestimonialInvites",
@@ -622,7 +626,8 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     },
     "Testimonials": {
       "name": "Testimonials",
@@ -696,16 +701,19 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     }
   },
   "enums": {},
   "_meta": {
-    "schemas": {},
     "tables": {},
     "columns": {
       "\"Pets\".\"rescue_story\"": "\"Pets\".\"origin_story\"",
       "\"Testimonials\".\"approved\"": "\"Testimonials\".\"status\""
     }
-  }
+  },
+  "id": "f91a7805-105c-4bff-baf7-12852c6504a3",
+  "prevId": "747d5ea1-b085-4e63-98df-f2441cc122dc",
+  "views": {}
 }

@@ -117,13 +117,21 @@ From `backend/`:
 
 Both halves deploy by themselves when a commit lands on `main`. The setup lives in Cloudflare, not in this repo.
 
-- **Frontend:** Cloudflare Pages, project `portfolio-frontend`, serves jayhoward.dev. It builds a preview for every PR, and the Cloudflare bot posts the preview URL on the PR. Previews call the live Worker, so a PR that needs a new route shows an error there until that route is live.
+- **Frontend:** Cloudflare Pages, project `portfolio-frontend`, serves jayhoward.dev. It builds a preview for every PR, and the Cloudflare bot posts the preview URL on the PR. Preview builds don't have `VITE_API_URL` set (checked 2026-12-17), so every section that loads data shows an error there. To check a change with real content, build locally with `VITE_API_URL` set to the live Worker and serve it on port 5173.
 - **Worker:** Cloudflare Workers Builds deploys `portfolio-backend` at the same moment.
 - **GitHub Pages** also deploys on every push and serves `mistahoward.github.io/portfolio`. That isn't the live site, so ignore it.
 
 **Migrations don't run on deploy.** When a PR needs one, Jay applies it to the live database before merging (see Migrations above). The Worker and frontend then ship together on merge.
 
 To check a deploy finished, look at the merge commit's checks (`gh api repos/mistahoward/portfolio/commits/<sha>/check-runs`). Then compare the `assets/index-*.js` bundle that jayhoward.dev serves with the one on the Pages preview. The live site can lag the green check by a minute.
+
+## Package updates
+
+Dependabot watches this repo (`.github/dependabot.yml`). It opens a PR as soon as there's a fix for a security warning, and one grouped PR a month for routine minor and patch updates, separately for the root and `testing/`. Major versions are left to do by hand.
+
+- **A merge deploys the live site,** so check that a Dependabot PR's Cloudflare builds pass, and run the site locally for anything that ships, before merging it.
+- **Run `npm audit --omit=dev`** to see only the warnings in code that ships. The rest are in the build, lint and test tools.
+- **`drizzle-orm` and `drizzle-kit` have to sit in the same `node_modules`,** or `npm run db:generate` says "Please install latest version of drizzle-orm".
 
 ## Git
 

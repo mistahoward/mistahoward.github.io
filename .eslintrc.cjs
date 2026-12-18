@@ -20,6 +20,7 @@ module.exports = {
 		indent: ["error", "tab", { SwitchCase: 1 }],
 		"@typescript-eslint/semi": "off",
 		"@typescript-eslint/no-explicit-any": "off",
+		"@typescript-eslint/no-unused-vars": ["error", { caughtErrors: "none" }],
 		"comma-dangle": "off",
 		"linebreak-style": "off",
 		"quotes": ["error", "double"],

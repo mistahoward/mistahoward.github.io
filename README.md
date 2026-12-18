@@ -37,7 +37,7 @@ If you're going to poke around, start with [`ProjectList.tsx`](frontend/src/comp
 
 ## Running it locally
 
-You'll need Node.js 20 or newer. You don't need a Cloudflare account, since the Worker and the database can both run on your machine.
+You'll need Node.js 22.19 or newer. You don't need a Cloudflare account, since the Worker and the database can both run on your machine.
 
 **1. Install everything**
 
