@@ -29,7 +29,7 @@
  */
 
 const GITHUB_OWNER = "mistahoward";
-const GITHUB_REPO = "mistahoward.github.io";
+const GITHUB_REPO = "portfolio";
 const GITHUB_BRANCH = "main";
 const FILE_PATH = "frontend/public/resume.pdf";
 const COMMIT_MESSAGE = "content: sync resume from Google Doc";

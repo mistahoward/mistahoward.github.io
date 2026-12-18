@@ -42,8 +42,8 @@ You'll need Node.js 20 or newer. You don't need a Cloudflare account, since the 
 **1. Install everything**
 
 ```bash
-git clone https://github.com/mistahoward/mistahoward.github.io.git
-cd mistahoward.github.io
+git clone https://github.com/mistahoward/portfolio.git
+cd portfolio
 npm run install:all
 ```
 
