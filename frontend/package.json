@@ -31,7 +31,7 @@
     "@types/bootstrap": "^5.2.10",
     "sass-embedded": "^1.86.3",
     "typescript": "~5.3.3",
-    "vite": "^6.2.0"
+    "vite": "^6.4.6"
   },
   "optionalDependencies": {
     "sass-embedded-linux-x64": "^1.86.3"
