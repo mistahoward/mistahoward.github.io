@@ -38,7 +38,7 @@ const createDb = () => {
 
 let db: ReturnType<typeof createDb>;
 let routes: any;
-let githubLogin: string | null;
+let githubProfile: { login: string; name: string | null } | null;
 let keysWork: boolean;
 
 const dump = () => ["Users", "Comments", "Votes"].map(table => db.sqlite.prepare(`SELECT * FROM ${table}`).all());
@@ -63,13 +63,13 @@ beforeEach(() => {
 	jest.resetModules();
 	routes = require("@backend/routes/comments").default;
 	db = createDb();
-	githubLogin = "octo-example";
+	githubProfile = { login: "octo-example", name: "Zoë Example" };
 	keysWork = true;
 	jest.spyOn(global, "fetch").mockImplementation(async input => {
 		const url = String(input);
 		if (url.startsWith("https://www.googleapis.com/")) return keysWork ? keysResponse() : new Response("", { status: 500 });
 		if (url === "https://api.github.com/user/1001" || url === `https://api.github.com/user/${ADMIN_GITHUB_ID}`) {
-			return githubLogin ? new Response(JSON.stringify({ login: githubLogin })) : new Response("", { status: 403 });
+			return githubProfile ? new Response(JSON.stringify(githubProfile)) : new Response("", { status: 403 });
 		}
 		throw new Error(`Unexpected request to ${url}`);
 	});
@@ -163,13 +163,24 @@ describe("the commenter's profile", () => {
 		expect(row("SELECT role FROM Users WHERE id = 'user-1'").role).toBe("user");
 	});
 
-	it("still posts when GitHub can't give the username", async () => {
-		githubLogin = null;
-		expect((await comment({})).user.githubUsername).toBeNull();
-		expect((await comment({ sub: "user-1" })).user.githubUsername).toBe("saved-name");
+	it("still posts when GitHub doesn't answer, keeping what's saved", async () => {
+		githubProfile = null;
+		expect((await comment({})).user).toMatchObject({ githubUsername: null, displayName: "Zoë Example" });
+		expect((await comment({ sub: "user-1", name: "Old Name" })).user).toMatchObject({
+			githubUsername: "saved-name",
+			displayName: "One",
+		});
 	});
 
-	it("falls back to the GitHub username when there's no display name", async () => {
-		expect((await comment({ name: undefined })).user.displayName).toBe("octo-example");
+	it("uses the current GitHub name over the one Firebase saved", async () => {
+		githubProfile = { login: "octo-example", name: "New Name" };
+		expect((await comment({ name: "Old Name" })).user.displayName).toBe("New Name");
+		expect((await comment({ sub: "user-1", name: "Old Name" })).user.displayName).toBe("New Name");
+	});
+
+	it("falls back to the token's name, then the username, when GitHub has no name", async () => {
+		githubProfile = { login: "octo-example", name: null };
+		expect((await comment({})).user.displayName).toBe("Zoë Example");
+		expect((await comment({ sub: "user-4", name: undefined })).user.displayName).toBe("octo-example");
 	});
 });

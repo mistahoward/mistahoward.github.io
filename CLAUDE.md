@@ -41,7 +41,7 @@ When content needs to change, write out the values for Jay to paste into the adm
 Commenters sign in with GitHub through Firebase. The Worker checks every token itself in `backend/src/utils/firebase-token.ts`, and the comment routes use only what that returns, never identity fields from the request body.
 
 - **The admin badge** goes to Jay's GitHub account id (`backend/src/utils/github.ts`), which Firebase puts in the token under `firebase.identities`. Names, emails and pictures can't be used for this, because people can edit them.
-- **The GitHub username** isn't in the token, so the Worker looks it up from the account id when someone comments.
+- **The GitHub username and name** come from GitHub, looked up by account id when someone comments. The token has no username, and its name is the one GitHub had when that person first signed in, which Firebase never updates. When GitHub doesn't answer, the saved username and name stay.
 - **The Firebase project** is set in `backend/src/middleware/auth.ts`. `FIREBASE_PROJECT_ID` overrides it for local testing.
 
 ## Project cards
