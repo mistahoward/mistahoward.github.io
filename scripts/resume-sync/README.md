@@ -21,7 +21,7 @@ On GitHub, go to **Settings > Developer settings > Personal access tokens > Fine
 | Resource owner | `mistahoward` |
 | Description | `Lets the resume-sync Apps Script commit frontend/public/resume.pdf` |
 | Expiration | No expiration |
-| Repository access | Only select repositories: `mistahoward/mistahoward.github.io` |
+| Repository access | Only select repositories: `mistahoward/portfolio` |
 | Repository permissions | **Contents: Read and write**. GitHub adds Metadata: Read-only on its own. Nothing else |
 
 Copy the token. It goes in step 4 and nowhere else.
@@ -52,7 +52,7 @@ In **Project Settings > Script Properties**, add these two, then click **Save sc
 
 1. In the Editor, choose `runNow` in the function menu at the top and click **Run**.
 2. Google asks for permission. Pick your account. You'll see **Google hasn't verified this app**, because the project is your own and unpublished: click **Advanced > Go to resume-sync (unsafe)**, then **Allow**. It asks to see and download your Drive files and to connect to an external service.
-3. The execution log should end with a line like `[resume-sync] runNow: published "Resume 2026.11 - 1" (…): https://github.com/mistahoward/mistahoward.github.io/commit/…`.
+3. The execution log should end with a line like `[resume-sync] runNow: published "Resume 2026.11 - 1" (…): https://github.com/mistahoward/portfolio/commit/…`.
 
 ### 6. Add the hourly trigger
 

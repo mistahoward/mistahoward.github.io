@@ -2,7 +2,7 @@
 
 Jay's portfolio site: a Preact frontend and a Cloudflare Worker backend, with every piece of content stored in a Cloudflare D1 database.
 
-**This repo is public on GitHub** (`mistahoward/mistahoward.github.io`), and so is this file. Nothing private goes in it: no home-network addresses, nothing about the household, nothing about the job search.
+**This repo is public on GitHub** (`mistahoward/portfolio`), and so is this file. Nothing private goes in it: no home-network addresses, nothing about the household, nothing about the job search.
 
 **The root `README.md` is for visitors**, in Jay's own voice: what the site is, what it's built with and how to run it locally. When a change here affects any of that, update it too. The details stay in this file.
 
@@ -119,11 +119,11 @@ Both halves deploy by themselves when a commit lands on `main`. The setup lives 
 
 - **Frontend:** Cloudflare Pages, project `portfolio-frontend`, serves jayhoward.dev. It builds a preview for every PR, and the Cloudflare bot posts the preview URL on the PR. Previews call the live Worker, so a PR that needs a new route shows an error there until that route is live.
 - **Worker:** Cloudflare Workers Builds deploys `portfolio-backend` at the same moment.
-- **GitHub Pages** also deploys on every push and serves `mistahoward.github.io`. That isn't the live site, so ignore it.
+- **GitHub Pages** also deploys on every push and serves `mistahoward.github.io/portfolio`. That isn't the live site, so ignore it.
 
 **Migrations don't run on deploy.** When a PR needs one, Jay applies it to the live database before merging (see Migrations above). The Worker and frontend then ship together on merge.
 
-To check a deploy finished, look at the merge commit's checks (`gh api repos/mistahoward/mistahoward.github.io/commits/<sha>/check-runs`). Then compare the `assets/index-*.js` bundle that jayhoward.dev serves with the one on the Pages preview. The live site can lag the green check by a minute.
+To check a deploy finished, look at the merge commit's checks (`gh api repos/mistahoward/portfolio/commits/<sha>/check-runs`). Then compare the `assets/index-*.js` bundle that jayhoward.dev serves with the one on the Pages preview. The live site can lag the green check by a minute.
 
 ## Git
 

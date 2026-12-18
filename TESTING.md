@@ -47,7 +47,7 @@ npm run test:all
 ## Test Structure
 
 ```
-mistahoward.github.io/
+portfolio/
 ├── frontend/              # Frontend application
 ├── backend/               # Backend application
 └── testing/               # All testing infrastructure
