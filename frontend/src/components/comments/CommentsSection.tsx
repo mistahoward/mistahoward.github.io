@@ -6,6 +6,7 @@ import { LoginButton } from "./LoginButton";
 import { LoadingSpinner } from "../../utils/ui";
 import { API_URL } from "../../utils/api";
 import { getIdToken } from "../../utils/firebase";
+import { CommentEdit, mergeCommentEdit } from "../../utils/commentTree";
 import { Comment } from "../../types/comment-list.types";
 import { CommentsSectionProps } from "../../types/comments-section.types";
 
@@ -240,8 +241,8 @@ export const CommentsSection = ({ blogSlug }: CommentsSectionProps) => {
 
 			if (!response.ok) throw new Error("Failed to update comment");
 
-			const updatedComment = await response.json();
-			setComments(prev => prev.map(comment => (comment.id === commentId ? updatedComment : comment)));
+			const edit: CommentEdit = await response.json();
+			setComments(prev => mergeCommentEdit(prev, edit));
 		} catch (err) {
 			console.error("Error updating comment:", err);
 			throw err;

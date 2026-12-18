@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { badTokens, keysResponse, makeToken, PROJECT_ID } from "../../setup/firebase-tokens";
+import { mergeCommentEdit } from "../../../frontend/src/utils/commentTree";
 
 // Runs the real comment routes against an in-memory SQLite database, through the part of D1's API that Drizzle uses.
 
@@ -44,12 +45,13 @@ let keysWork: boolean;
 const dump = () => ["Users", "Comments", "Votes"].map(table => db.sqlite.prepare(`SELECT * FROM ${table}`).all());
 const row = (query: string) => db.sqlite.prepare(query).get() as any;
 
-const send = (method: string, path: string, token?: string, body?: unknown): Promise<Response> =>
+const send = (method: string, path: string, token?: string, body?: unknown, ip = "203.0.113.1"): Promise<Response> =>
 	routes.handle(
 		new Request(`https://api.test/api/comments${path}`, {
 			method,
 			headers: {
 				Origin: "https://site.test",
+				"cf-connecting-ip": ip,
 				...(token !== undefined && { Authorization: `Bearer ${token}` }),
 			},
 			body: body && JSON.stringify(body),
@@ -182,5 +184,64 @@ describe("the commenter's profile", () => {
 		githubProfile = { login: "octo-example", name: null };
 		expect((await comment({})).user.displayName).toBe("Zoë Example");
 		expect((await comment({ sub: "user-4", name: undefined })).user.displayName).toBe("octo-example");
+	});
+});
+
+describe("voting", () => {
+	it("works for someone who has never commented, and saves their profile", async () => {
+		const token = makeToken({ claims: { sub: "user-3" } });
+		expect((await send("POST", "/c1/vote", token, { voteType: 1 })).ok).toBe(true);
+		expect(row("SELECT vote_type FROM Votes WHERE user_id = 'user-3'").vote_type).toBe(1);
+		expect(row("SELECT display_name, github_username, role FROM Users WHERE id = 'user-3'")).toEqual({
+			display_name: "Zoë Example",
+			github_username: "octo-example",
+			role: "user",
+		});
+	});
+
+	it("leaves a saved profile alone", async () => {
+		const before = row("SELECT * FROM Users WHERE id = 'user-1'");
+		expect((await send("POST", "/c2/vote", makeToken(), { voteType: 1 })).ok).toBe(true);
+		expect(row("SELECT * FROM Users WHERE id = 'user-1'")).toEqual(before);
+	});
+});
+
+describe("rate limits", () => {
+	const post = (sub: string, ip?: string) =>
+		send("POST", "", makeToken({ claims: { sub } }), { blogSlug: "post", content: "hello" }, ip);
+	const vote = (sub: string) => send("POST", "/c1/vote", makeToken({ claims: { sub } }), { voteType: 1 });
+
+	it("counts comments per user, not for everyone at once", async () => {
+		for (let i = 0; i < 5; i++) expect((await post("user-3")).status).toBe(201);
+		expect((await post("user-3")).status).toBe(429);
+		expect((await post("user-3", "198.51.100.7")).status).toBe(429);
+		expect((await post("user-4")).status).toBe(201);
+	});
+
+	it("counts votes per user, not for everyone at once", async () => {
+		for (let i = 0; i < 20; i++) expect((await vote("user-3")).ok).toBe(true);
+		expect((await vote("user-3")).status).toBe(429);
+		expect((await vote("user-4")).ok).toBe(true);
+	});
+
+	it("counts requests without a valid token by IP", async () => {
+		const body = { blogSlug: "post", content: "hello" };
+		for (let i = 0; i < 5; i++) expect((await send("POST", "", makeToken({ forged: true }), body)).status).toBe(401);
+		expect((await send("POST", "", undefined, body)).status).toBe(429);
+		expect((await send("POST", "", undefined, body, "198.51.100.7")).status).toBe(401);
+		expect((await post("user-3")).status).toBe(201);
+	});
+});
+
+describe("editing", () => {
+	it("returns what the page needs to update the comment in place, replies included", async () => {
+		db.sqlite.exec("INSERT INTO Comments (id, blog_slug, user_id, parent_id, content) VALUES ('r1', 'post', 'user-1', 'c1', 'reply')");
+		const loaded = await (await send("GET", "/post")).json();
+		const edit = await (await send("PUT", "/r1", makeToken(), { content: "changed" })).json();
+
+		const reply = mergeCommentEdit(loaded, edit).find((c: any) => c.id === "c1")!.replies![0];
+		expect(reply).toMatchObject({ id: "r1", content: "changed", isEdited: true, user: { displayName: "One" } });
+		const top = mergeCommentEdit(loaded, { ...edit, id: "c1" }).find((c: any) => c.id === "c1")!;
+		expect(top).toMatchObject({ content: "changed", voteCount: loaded.find((c: any) => c.id === "c1").voteCount, replies: [expect.objectContaining({ id: "r1" })] });
 	});
 });
