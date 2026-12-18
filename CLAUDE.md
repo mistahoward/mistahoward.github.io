@@ -36,6 +36,14 @@ When content needs to change, write out the values for Jay to paste into the adm
 - **The admin project list filters by type** (All, Personal, Professional, Academic). "Add New Project" starts on the type being shown. The site's Projects section uses the same options, from `frontend/src/utils/projectTypes.ts`.
 - **Dates** are stored as plain `YYYY-MM-DD` text. Show them through `parseDate` or `formatDate` in `frontend/src/utils/ui.ts`, never `new Date(text)`. That reads the date as midnight UTC, which is the day before in US time zones.
 
+## Comment sign-in
+
+Commenters sign in with GitHub through Firebase. The Worker checks every token itself in `backend/src/utils/firebase-token.ts`, and the comment routes use only what that returns, never identity fields from the request body.
+
+- **The admin badge** goes to Jay's GitHub account id (`backend/src/utils/github.ts`), which Firebase puts in the token under `firebase.identities`. Names, emails and pictures can't be used for this, because people can edit them.
+- **The GitHub username** isn't in the token, so the Worker looks it up from the account id when someone comments.
+- **The Firebase project** is set in `backend/src/middleware/auth.ts`. `FIREBASE_PROJECT_ID` overrides it for local testing.
+
 ## Project cards
 
 These are the fields on the admin form's "Add New Project", and how a card shows each one:
@@ -93,7 +101,7 @@ From the root:
 - `npm run lint`: run before committing.
 - `npm run format:check`: most of `frontend/src` already fails it. Don't reformat files you aren't otherwise changing, so diffs stay readable.
 - `npm run build`: type-checks the backend and builds the frontend.
-- In `testing/`: `npm run test:unit`, `npm run test:e2e`.
+- In `testing/`: `npm run test:backend`, `npm run test:e2e`. `npm run test:unit` stops at the frontend tests, whose Jest config is missing. Name config files `.cjs` or `.ts`, because `.gitignore` skips `*.js`.
 
 From `backend/`:
 

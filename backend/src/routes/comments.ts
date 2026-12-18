@@ -9,19 +9,19 @@ import { requireAuth, errorResponse, successResponse } from '../middleware/auth'
 import { rateLimits } from '../middleware/rate-limit';
 import { contentValidators } from '../middleware/content-validation';
 import { perspectiveValidators } from '../middleware/perspective-api';
-import { initializeFirebaseAdmin } from '../utils/firebase-admin';
+import { VerifiedUser } from '../utils/firebase-token';
+import { getGitHubUsername, isAdminGitHubId } from '../utils/github';
 
 interface Env {
 	DB: D1Database;
+	CORS_ORIGIN?: string;
+	FIREBASE_PROJECT_ID?: string;
 }
 
 const router = Router();
 
 // Get comments for a blog post
 router.get('/api/comments/:blogSlug', async (request: Request, env: Env, ctx: any) => {
-	// Initialize Firebase Admin
-	initializeFirebaseAdmin(env);
-
 	try {
 		let blogSlug = ctx && ctx.params ? ctx.params.blogSlug : undefined;
 		if (!blogSlug) {
@@ -86,7 +86,6 @@ router.get('/api/comments/:blogSlug', async (request: Request, env: Env, ctx: an
 			.groupBy(votes.commentId) : [];
 
 		// Get current user's votes for all comments
-		console.log('Fetching user votes for userId:', userId, 'commentIds:', allCommentIds);
 		const userVotes = userId && allCommentIds.length > 0 ? await db
 			.select({
 				commentId: votes.commentId,
@@ -97,8 +96,6 @@ router.get('/api/comments/:blogSlug', async (request: Request, env: Env, ctx: an
 				inArray(votes.commentId, allCommentIds),
 				eq(votes.userId, userId),
 			)) : [];
-
-		console.log('Found user votes:', userVotes);
 
 		// Combine all comments with vote counts and user's current vote
 		const allCommentsWithVotes = allCommentsWithUsers.map((comment) => {
@@ -132,16 +129,13 @@ router.get('/api/comments/:blogSlug', async (request: Request, env: Env, ctx: an
 
 // Create a new comment
 router.post('/api/comments', async (request: Request, env: Env) => {
-	// Initialize Firebase Admin
-	initializeFirebaseAdmin(env);
-
 	try {
 		// Apply rate limiting for comment creation
 		const rateLimitResult = await rateLimits.commentCreation(request, env);
 		if (rateLimitResult) return rateLimitResult;
 
 		// Check authentication
-		const authResult = await requireAuth(request);
+		const authResult = await requireAuth(request, env);
 		if (authResult) return authResult;
 
 		// Apply basic content validation (length, URLs, etc.)
@@ -152,16 +146,13 @@ router.post('/api/comments', async (request: Request, env: Env) => {
 		const perspectiveValidationResult = await perspectiveValidators.commentCreation(request, env);
 		if (perspectiveValidationResult) return perspectiveValidationResult;
 
-		const { user } = (request as any);
+		const { user } = request as Request & { user: VerifiedUser };
 		const body = (await request.json()) as {
 			blogSlug: string;
 			content: string;
 			parentId?: string;
-			githubUsername?: string;
 		};
-		const {
-			blogSlug, content, parentId, githubUsername: providedGithubUsername,
-		} = body;
+		const { blogSlug, content, parentId } = body;
 
 		if (!blogSlug) {
 			return errorResponse('Blog slug is required', env, 400);
@@ -170,87 +161,22 @@ router.post('/api/comments', async (request: Request, env: Env) => {
 		const db = drizzle(env.DB);
 		const commentId = uuidv4();
 
-		// Extract GitHub username from various possible sources
-		let githubUsername = providedGithubUsername || '';
-
-		// If not provided by frontend, try to extract from user data
-		if (!githubUsername) {
-			// Try to get from display name first (most reliable for GitHub users)
-			if (user.displayName && !user.displayName.includes(' ') && !user.displayName.includes('@')) {
-				githubUsername = user.displayName;
-			}
-			// Try to get from email (GitHub format: username@users.noreply.github.com)
-			else if (user.email && user.email.includes('@users.noreply.github.com')) {
-				githubUsername = user.email.split('@')[0];
-			}
-			// Try to get from photo URL (GitHub avatar URLs contain username)
-			else if (user.photoURL && user.photoURL.includes('githubusercontent.com')) {
-				const urlParts = user.photoURL.split('/');
-				// Look for the 'u' path which contains the username
-				const uIndex = urlParts.findIndex((part) => part === 'u');
-				if (uIndex > 0 && uIndex + 1 < urlParts.length) {
-					const potentialUsername = urlParts[uIndex + 1];
-					// Remove query parameters if present
-					githubUsername = potentialUsername.split('?')[0];
-				}
-			}
-			// Try to get from provider data if available
-			else if (user.providerData && user.providerData.length > 0) {
-				const githubProvider = user.providerData.find((provider) => provider.providerId === 'github.com');
-				if (githubProvider && githubProvider.uid) {
-					githubUsername = githubProvider.uid;
-				}
-			}
-			// Try to get from custom claims or additional user info
-			else if (user.additionalUserInfo && user.additionalUserInfo.profile) {
-				const profile = user.additionalUserInfo.profile as any;
-				if (profile.login) {
-					githubUsername = profile.login;
-				}
-			}
-		}
-
-		// Determine user role - check multiple identifiers for admin
-		const isAdmin =			githubUsername === 'mistahoward'
-			|| user.email?.includes('mistahoward')
-			|| user.displayName?.toLowerCase().includes('mistahoward')
-			|| user.uid === '6iB3ZSjic5aBSklmUsrzkk9Prkl2'; // Your specific Firebase UID
-
-		const userRole = isAdmin ? 'admin' : 'user';
-
-		console.log('User info:', {
-			uid: user.uid,
-			email: user.email,
-			displayName: user.displayName,
-			photoURL: user.photoURL,
-			extractedGithubUsername: githubUsername,
-			role: userRole,
-			isAdmin,
-			providerData: user.providerData,
-			additionalUserInfo: user.additionalUserInfo,
-		});
-
-		console.log('Raw user object from request:', user);
+		const githubUsername = await getGitHubUsername(user.githubId);
+		const profile = {
+			displayName: user.displayName || githubUsername || 'Anonymous',
+			photoUrl: user.photoURL,
+			role: isAdminGitHubId(user.githubId) ? 'admin' : 'user',
+			// Left out when the lookup fails, so a saved username stays.
+			...(githubUsername && { githubUsername }),
+		};
 
 		// Create or update user record
 		await db
 			.insert(users)
-			.values({
-				id: user.uid,
-				displayName: user.displayName || 'Anonymous',
-				photoUrl: user.photoURL,
-				githubUsername,
-				role: userRole,
-			})
+			.values({ id: user.uid, ...profile })
 			.onConflictDoUpdate({
 				target: users.id,
-				set: {
-					displayName: user.displayName || 'Anonymous',
-					photoUrl: user.photoURL,
-					githubUsername,
-					role: userRole,
-					updatedAt: new Date().toISOString(),
-				},
+				set: { ...profile, updatedAt: new Date().toISOString() },
 			});
 
 		// Create comment
@@ -300,7 +226,7 @@ router.post('/api/comments', async (request: Request, env: Env) => {
 router.put('/api/comments/:id', async (request: Request, env: Env, ctx: any) => {
 	try {
 		// Check authentication
-		const authResult = await requireAuth(request);
+		const authResult = await requireAuth(request, env);
 		if (authResult) return authResult;
 
 		// Apply basic content validation (length, URLs, etc.)
@@ -311,7 +237,7 @@ router.put('/api/comments/:id', async (request: Request, env: Env, ctx: any) => 
 		const perspectiveValidationResult = await perspectiveValidators.commentUpdate(request, env);
 		if (perspectiveValidationResult) return perspectiveValidationResult;
 
-		const { user } = (request as any);
+		const { user } = request as Request & { user: VerifiedUser };
 		let id = ctx && ctx.params ? ctx.params.id : undefined;
 		if (!id) {
 			const url = new URL(request.url);
@@ -368,10 +294,10 @@ router.put('/api/comments/:id', async (request: Request, env: Env, ctx: any) => 
 router.delete('/api/comments/:id', async (request: Request, env: Env, ctx: any) => {
 	try {
 		// Check authentication
-		const authResult = await requireAuth(request);
+		const authResult = await requireAuth(request, env);
 		if (authResult) return authResult;
 
-		const { user } = (request as any);
+		const { user } = request as Request & { user: VerifiedUser };
 		let id = ctx && ctx.params ? ctx.params.id : undefined;
 		if (!id) {
 			const url = new URL(request.url);
@@ -421,10 +347,10 @@ router.post('/api/comments/:id/vote', async (request: Request, env: Env, ctx: an
 		if (rateLimitResult) return rateLimitResult;
 
 		// Check authentication
-		const authResult = await requireAuth(request);
+		const authResult = await requireAuth(request, env);
 		if (authResult) return authResult;
 
-		const { user } = (request as any);
+		const { user } = request as Request & { user: VerifiedUser };
 		let id = ctx && ctx.params ? ctx.params.id : undefined;
 		if (!id) {
 			const url = new URL(request.url);
@@ -501,10 +427,10 @@ router.post('/api/comments/:id/vote', async (request: Request, env: Env, ctx: an
 router.delete('/api/comments/:id/vote', async (request: Request, env: Env, ctx: any) => {
 	try {
 		// Check authentication
-		const authResult = await requireAuth(request);
+		const authResult = await requireAuth(request, env);
 		if (authResult) return authResult;
 
-		const { user } = (request as any);
+		const { user } = request as Request & { user: VerifiedUser };
 		let id = ctx && ctx.params ? ctx.params.id : undefined;
 		if (!id) {
 			const url = new URL(request.url);

@@ -49,7 +49,7 @@ npm run install:all
 
 **2. Add your settings**
 
-Copy `frontend/.env.example` to `frontend/.env`. It already points at the local Worker. The Firebase values only matter for signing in to comment, so the placeholders are fine.
+Copy `frontend/.env.example` to `frontend/.env`. It already points at the local Worker. The Firebase values only matter for signing in to comment, so the placeholders are fine. If you use your own Firebase project, also add its ID to `backend/.dev.vars` as `FIREBASE_PROJECT_ID`.
 
 Then create `backend/.dev.vars` with any password you like for the admin panel:
 
@@ -97,7 +97,7 @@ npx playwright install chromium
 npx playwright test --project=chromium
 ```
 
-Playwright starts the front end by itself. The Jest unit tests are missing their config files right now, so `npm run test:unit` won't run until those are back.
+Playwright starts the front end by itself. The Worker's unit tests run with `npm run test:backend`. The front end's Jest config is missing right now, so `npm run test:unit` won't run until it's back.
 
 ## License
 

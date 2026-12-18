@@ -1,7 +1,13 @@
+import { InvalidTokenError, verifyIdToken } from '../utils/firebase-token';
+
+// The site's Firebase project. It's public: the frontend ships it too.
+const FIREBASE_PROJECT_ID = 'portfolio-40a7c';
+
 interface Env {
 	DB: D1Database;
 	ADMIN_SECRET?: string;
 	CORS_ORIGIN?: string;
+	FIREBASE_PROJECT_ID?: string;
 }
 
 // Admin authentication middleware
@@ -25,37 +31,23 @@ export const requireAdmin = (request: Request, env: Env) => {
 	return null; // Continue to next handler
 };
 
-// Firebase authentication middleware for comments
-export const requireAuth = async (request: Request) => {
+// Firebase authentication middleware for comments. Sets request.user from the verified token.
+export const requireAuth = async (request: Request, env: Env) => {
 	const authHeader = request.headers.get('Authorization');
 	if (!authHeader || !authHeader.startsWith('Bearer ')) {
-		return new Response(JSON.stringify({ error: 'Unauthorized - No token provided' }), {
-			status: 401,
-			headers: { 'Content-Type': 'application/json' },
-		});
+		return errorResponse('Unauthorized - No token provided', env, 401, request);
 	}
 
-	const token = authHeader.substring(7);
-
 	try {
-		const { verifyIdToken } = await import('../utils/firebase-admin');
-		const decodedToken = await verifyIdToken(token);
-
-		// Add user info to request for downstream handlers
-		(request as any).user = {
-			uid: decodedToken.uid,
-			email: decodedToken.email,
-			displayName: decodedToken.name,
-			photoURL: decodedToken.picture,
-		};
-
+		const projectId = env.FIREBASE_PROJECT_ID || FIREBASE_PROJECT_ID;
+		(request as any).user = await verifyIdToken(authHeader.substring(7), projectId);
 		return null; // Continue to next handler
 	} catch (error) {
-		console.error('Authentication error:', error);
-		return new Response(JSON.stringify({ error: 'Unauthorized - Invalid token' }), {
-			status: 401,
-			headers: { 'Content-Type': 'application/json' },
-		});
+		if (error instanceof InvalidTokenError) {
+			return errorResponse('Unauthorized - Invalid token', env, 401, request);
+		}
+		console.error('Could not check a sign-in token:', error);
+		return errorResponse('Sign-in can\'t be checked right now. Please try again.', env, 503, request);
 	}
 };
 
