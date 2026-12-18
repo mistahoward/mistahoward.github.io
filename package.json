@@ -30,16 +30,16 @@
     "concurrently": "^8.2.2",
     "eslint": "^8.57.0",
     "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-config-prettier": "^9.1.0",
+    "eslint-config-prettier": "^9.1.2",
     "eslint-plugin-import": "^2.29.1",
     "eslint-plugin-react": "^7.33.2",
-    "prettier": "^3.0.0",
-    "stylelint": "^16.21.1",
+    "prettier": "^3.10.3",
+    "stylelint": "^16.26.1",
     "stylelint-config-standard-scss": "^15.0.1",
-    "stylelint-use-nesting": "^6.0.0"
+    "stylelint-use-nesting": "^6.0.2"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.6.1"
+    "@rollup/rollup-linux-x64-gnu": "4.71.0"
   },
   "keywords": [
     "monorepo",
