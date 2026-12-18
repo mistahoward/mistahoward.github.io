@@ -10,7 +10,7 @@ import { rateLimits } from '../middleware/rate-limit';
 import { contentValidators } from '../middleware/content-validation';
 import { perspectiveValidators } from '../middleware/perspective-api';
 import { VerifiedUser } from '../utils/firebase-token';
-import { getGitHubUsername, isAdminGitHubId } from '../utils/github';
+import { getGitHubProfile, isAdminGitHubId } from '../utils/github';
 
 interface Env {
 	DB: D1Database;
@@ -161,19 +161,22 @@ router.post('/api/comments', async (request: Request, env: Env) => {
 		const db = drizzle(env.DB);
 		const commentId = uuidv4();
 
-		const githubUsername = await getGitHubUsername(user.githubId);
+		// Firebase copies the GitHub name once, when the account is made, and never updates it.
+		// So the name comes from GitHub when it answers, and a saved name stays when it doesn't.
+		const github = await getGitHubProfile(user.githubId);
 		const profile = {
-			displayName: user.displayName || githubUsername || 'Anonymous',
 			photoUrl: user.photoURL,
 			role: isAdminGitHubId(user.githubId) ? 'admin' : 'user',
-			// Left out when the lookup fails, so a saved username stays.
-			...(githubUsername && { githubUsername }),
+			...(github && {
+				githubUsername: github.login,
+				displayName: github.name || user.displayName || github.login,
+			}),
 		};
 
 		// Create or update user record
 		await db
 			.insert(users)
-			.values({ id: user.uid, ...profile })
+			.values({ id: user.uid, displayName: user.displayName || 'Anonymous', ...profile })
 			.onConflictDoUpdate({
 				target: users.id,
 				set: { ...profile, updatedAt: new Date().toISOString() },
