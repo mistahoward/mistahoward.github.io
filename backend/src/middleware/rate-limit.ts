@@ -68,35 +68,27 @@ export const createRateLimit = (config: RateLimitConfig) => async (request: Requ
 	return null; // Continue to next middleware/handler
 };
 
+// Counts per signed-in user once requireAuth has set request.user, and per IP otherwise.
+const userOrIpKey = (prefix: string) => (request: Request) => {
+	const uid = (request as any).user?.uid;
+	if (uid) return `${prefix}_user_${uid}`;
+	return `${prefix}_ip_${request.headers.get('cf-connecting-ip') || 'unknown'}`;
+};
+
 // Predefined rate limit configurations
 export const rateLimits = {
-	// Strict rate limit for comment creation (5 comments per minute)
+	// Strict rate limit for comment creation (5 comments per minute). Run it after requireAuth.
 	commentCreation: createRateLimit({
 		windowMs: 60 * 1000, // 1 minute
 		maxRequests: 5,
-		keyGenerator: (request: Request, env: any) => {
-			// Use user ID if available, otherwise use IP
-			const authHeader = request.headers.get('Authorization');
-			if (authHeader && authHeader.startsWith('Bearer ')) {
-				// In a real implementation, you'd decode the JWT to get user ID
-				// For now, we'll use a hash of the token
-				return `comment_creation_${authHeader.substring(7).slice(0, 10)}`;
-			}
-			return `comment_creation_ip_${request.headers.get('cf-connecting-ip') || 'unknown'}`;
-		},
+		keyGenerator: userOrIpKey('comment_creation'),
 	}),
 
-	// Moderate rate limit for voting (20 votes per minute)
+	// Moderate rate limit for voting (20 votes per minute). Run it after requireAuth.
 	voting: createRateLimit({
 		windowMs: 60 * 1000, // 1 minute
 		maxRequests: 20,
-		keyGenerator: (request: Request, env: any) => {
-			const authHeader = request.headers.get('Authorization');
-			if (authHeader && authHeader.startsWith('Bearer ')) {
-				return `voting_${authHeader.substring(7).slice(0, 10)}`;
-			}
-			return `voting_ip_${request.headers.get('cf-connecting-ip') || 'unknown'}`;
-		},
+		keyGenerator: userOrIpKey('voting'),
 	}),
 
 	// General API rate limit (100 requests per minute)

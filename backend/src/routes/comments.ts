@@ -20,6 +20,39 @@ interface Env {
 
 const router = Router();
 
+type Db = ReturnType<typeof drizzle>;
+type RateLimit = typeof rateLimits.voting;
+
+// Checks the sign-in token, then the rate limit.
+// It counts per user, or per IP when the token is missing or bad.
+const authAndLimit = async (request: Request, env: Env, rateLimit: RateLimit) => {
+	const authResult = await requireAuth(request, env);
+	return (await rateLimit(request, env)) ?? authResult;
+};
+
+// Creates or refreshes the signed-in user's Users row, which comments and votes point at.
+const saveProfile = async (db: Db, user: VerifiedUser) => {
+	// Firebase copies the GitHub name once, when the account is made, and never updates it.
+	// So the name comes from GitHub when it answers, and a saved name stays when it doesn't.
+	const github = await getGitHubProfile(user.githubId);
+	const profile = {
+		photoUrl: user.photoURL,
+		role: isAdminGitHubId(user.githubId) ? 'admin' : 'user',
+		...(github && {
+			githubUsername: github.login,
+			displayName: github.name || user.displayName || github.login,
+		}),
+	};
+
+	await db
+		.insert(users)
+		.values({ id: user.uid, displayName: user.displayName || 'Anonymous', ...profile })
+		.onConflictDoUpdate({
+			target: users.id,
+			set: { ...profile, updatedAt: new Date().toISOString() },
+		});
+};
+
 // Get comments for a blog post
 router.get('/api/comments/:blogSlug', async (request: Request, env: Env, ctx: any) => {
 	try {
@@ -130,12 +163,7 @@ router.get('/api/comments/:blogSlug', async (request: Request, env: Env, ctx: an
 // Create a new comment
 router.post('/api/comments', async (request: Request, env: Env) => {
 	try {
-		// Apply rate limiting for comment creation
-		const rateLimitResult = await rateLimits.commentCreation(request, env);
-		if (rateLimitResult) return rateLimitResult;
-
-		// Check authentication
-		const authResult = await requireAuth(request, env);
+		const authResult = await authAndLimit(request, env, rateLimits.commentCreation);
 		if (authResult) return authResult;
 
 		// Apply basic content validation (length, URLs, etc.)
@@ -161,26 +189,7 @@ router.post('/api/comments', async (request: Request, env: Env) => {
 		const db = drizzle(env.DB);
 		const commentId = uuidv4();
 
-		// Firebase copies the GitHub name once, when the account is made, and never updates it.
-		// So the name comes from GitHub when it answers, and a saved name stays when it doesn't.
-		const github = await getGitHubProfile(user.githubId);
-		const profile = {
-			photoUrl: user.photoURL,
-			role: isAdminGitHubId(user.githubId) ? 'admin' : 'user',
-			...(github && {
-				githubUsername: github.login,
-				displayName: github.name || user.displayName || github.login,
-			}),
-		};
-
-		// Create or update user record
-		await db
-			.insert(users)
-			.values({ id: user.uid, displayName: user.displayName || 'Anonymous', ...profile })
-			.onConflictDoUpdate({
-				target: users.id,
-				set: { ...profile, updatedAt: new Date().toISOString() },
-			});
+		await saveProfile(db, user);
 
 		// Create comment
 		await db
@@ -345,12 +354,7 @@ router.delete('/api/comments/:id', async (request: Request, env: Env, ctx: any) 
 // Vote on a comment
 router.post('/api/comments/:id/vote', async (request: Request, env: Env, ctx: any) => {
 	try {
-		// Apply rate limiting for voting
-		const rateLimitResult = await rateLimits.voting(request, env);
-		if (rateLimitResult) return rateLimitResult;
-
-		// Check authentication
-		const authResult = await requireAuth(request, env);
+		const authResult = await authAndLimit(request, env, rateLimits.voting);
 		if (authResult) return authResult;
 
 		const { user } = request as Request & { user: VerifiedUser };
@@ -408,6 +412,14 @@ router.post('/api/comments/:id/vote', async (request: Request, env: Env, ctx: an
 					.where(and(eq(votes.commentId, id), eq(votes.userId, user.uid)));
 			}
 		} else {
+			// Someone who has never commented has no Users row yet, and the vote points at one.
+			const existingUser = await db
+				.select({ id: users.id })
+				.from(users)
+				.where(eq(users.id, user.uid))
+				.limit(1);
+			if (!existingUser.length) await saveProfile(db, user);
+
 			// Create new vote
 			await db
 				.insert(votes)
